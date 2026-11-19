@@ -1277,26 +1277,14 @@ void mimic_shadow_guy_setup(){
     boolean professorFight(){
         if (mimic_active_familiar() != $familiar[pocket professor] && my_familiar() != $familiar[pocket professor])
             return false;
-        if (current_round() > 0 && mimic_macro_ready(false)){
-            // BALLS hasskill doesn't see familiar-granted skills, so check them in ASH instead.
-            boolean lecture = have_skill($skill[lecture on relativity]);
+        // Plain ASH skill calls, not a BALLS macro: the server rejects the Professor's
+        // familiar-granted skills inside macros (skill #7319 "can't use", 11/18-11/19).
+        if (have_skill($skill[lecture on relativity])){
             int lecturesBefore = get_property("_pocketProfessorLectures").to_int();
-            string macro;
-            if (lecture)
-                macro += mimic_optional(mimic_skill($skill[lecture on relativity]));
-            if (dayType() == 1 && !get_property("_thesisDelivered").to_boolean() && have_skill($skill[deliver your thesis!]))
-                macro += mimic_optional(mimic_skill($skill[deliver your thesis!]));
-            if (have_effect($effect[everything looks purple]) == 0 && have_equipped($item[roman candelabra]))
-                macro += mimic_optional(mimic_skill($skill[Blow the Purple Candle!]));
-            macro += mimic_heal(500) + mimic_repeat(4, mimic_skill($skill[Saucegeyser]));
-            if (mimic_submit(macro)){
-                if (lecture && get_property("_pocketProfessorLectures").to_int() == lecturesBefore)
-                    abort("Pocket Professor macro finished without a lecture; the copy chain was lost.");
-                return true;
-            }
-        }
-        if (have_skill($skill[lecture on relativity]))
             use_skill($skill[lecture on relativity]);
+            if (get_property("_pocketProfessorLectures").to_int() == lecturesBefore)
+                abort("Pocket Professor lecture didn't register; the copy chain was lost.");
+        }
         if (dayType() == 1 && !get_property("_thesisDelivered").to_boolean() && have_skill($skill[deliver your thesis!]))
             use_skill($skill[deliver your thesis!]);
         purpleCandle();
@@ -2075,6 +2063,10 @@ void consultFight(int round, monster mob, string page_text) {
     }
     replacementChain();
     printFightInfo();
+    if (mob == $monster[swarm of skulls] && !have_equipped($item[Drunkula's wineglass])){
+        use_skill($skill[Spring Kick]);
+        if (current_round() == 0) return;
+    }
 
     // 1. openers
     schoolOfMany();

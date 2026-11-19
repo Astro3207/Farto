@@ -16,6 +16,22 @@ void Nightcap(){
     cli_execute("mood apathetic; uneffect cletus");
     if (get_property("lawOfAveragesAvailable").to_boolean())
         use($item[law of averages]);
+    if (get_property("farmKnucklebones") == "true" && get_property("_knuckleboneDrops").to_int() < 100 && item_amount($item[knucklebone]) < 1000){
+        equip($slot[acc3],$item[devilbone rosary]);
+        equip($slot[acc2],$item[angelbone dice]);
+        cli_execute("CONSUME ALL");
+        set_property("famOverride","skeleton of crimbo past");
+        set_property("acc1Override",", equip spring shoes");
+        // Sober Skeleton Store turns until the CCS's Spring Kick banishes the skull swarm.
+        int turns = 0;
+        while (!contains_text(get_property("banishedMonsters"), "swarm of skulls")
+            && get_property("_knuckleboneDrops").to_int() < 100 && turns < 20){
+            adv1($location[the skeleton store]);
+            turns++;
+        }
+    }
+    set_property("famOverride","");
+    set_property("acc1Override","");
     use_familiar($familiar[Stooper]);
     equip($slot[acc3],$item[devilbone rosary]);
     equip($slot[acc2],$item[angelbone dice]);
@@ -37,13 +53,19 @@ void drunkInko(){
     starter();
     set_property("script","farto");
     while (my_adventures() > 0){
-        if (my_adventures() > 6 || have_familiar($familiar[Robortender]))
-            altFam($familiar[robortender]);
-        else if (get_property("commaFamiliar") == "Robortender")
-            set_property("famOverride","comma chameleon");
-        else
-            altFam($familiar[sword of s words]);
-        trenchTurn();
+        if (get_property("farmKnucklebones") == "true" && get_property("_knuckleboneDrops").to_int() < 100 && item_amount($item[knucklebone]) < 1000){
+            set_property("famOverride","Skeleton of Crimbo Past");
+            set_property("maxOverride","item drop");   // drop trenchTurn()'s sea objective
+            adv1($location[the skeleton store]);
+        } else {
+            if (my_adventures() > 6 || have_familiar($familiar[Robortender]))
+                altFam($familiar[robortender]);
+            else if (get_property("commaFamiliar") == "Robortender")
+                set_property("famOverride","comma chameleon");
+            else
+                altFam($familiar[sword of s words]);
+            trenchTurn();
+        }
     }
 }
 
@@ -70,9 +92,10 @@ void spendGrimacePrimeMaps(){
             } else {
                 abort();
             }
-        } else if (get_property("farmKnucklebones").to_boolean() == true){
+        } else if (get_property("farmKnucklebones").to_boolean() && get_property("_knuckleboneDrops").to_int() < 100
+            && item_amount($item[knucklebone]) < 1000){
             set_property("famOverride","skeleton of crimbo past");
-            set_property("maxOverride","drops items");
+            set_property("maxOverride","item drop");
             adv1($location[the skeleton store]);
         } else {
             // One turn per pass: the outer loop stops at n so the maps keep their adventures.
