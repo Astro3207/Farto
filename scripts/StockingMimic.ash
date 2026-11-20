@@ -1419,7 +1419,12 @@ void underwaterPrep(){
 }
 
 void earlyBaseball(){
-    while (get_property("_baseballInnings").to_int() < 2 || (get_property("_curveballMonster") == "Mer-kin tippler") && get_property("_curveballFightsLeft").to_int() > 0){
+    // Innings 1-2 are the tippler pitches. Inning 3 (lastInningPrep) leaves
+    // _curveballMonster stale at "Mer-kin tippler", so don't chase curveballs past inning 2.
+    while (get_property("_baseballInnings").to_int() < 2
+            || (get_property("_baseballInnings").to_int() == 2
+                && get_property("_curveballMonster") == "Mer-kin tippler"
+                && get_property("_curveballFightsLeft").to_int() > 0)){
         if (get_property("_curveballFightsLeft").to_int() == 0){
             if (dayType() != 1 || baseballPlayers() < 7 || get_property("_baseballInnings").to_int() > 2)
                 return;

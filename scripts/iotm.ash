@@ -576,6 +576,7 @@
         if (toRemove == $effect[none])
             return false;
         print("uneffectBuff: removing " + toRemove + " (worth " + statBuff + " " + st + ")", "blue");
+        abort("Check where you can shave costs here");
         if (!cli_execute("uneffect " + toRemove))
             return false;
         return have_effect(toRemove) == 0;
@@ -1045,10 +1046,22 @@
                     YRPitchNum = x;
                     set_property("pitchNum" + x, "1");
                 }
-                if (FKPitchNum == 0 && x != YRPitchNum && $strings[768,2274,2278,2282] contains lineup[x-1]) {
-                    FKPitchNum = x;
-                    set_property("pitchNum" + x, "3");
+            }
+            // Curveball (free kill) priority: tippler / shadow guy first, except inning 3
+            // on day 2 (dayType 1), where shadow slab / tree come first.
+            boolean shadowFirst = dayType() == 1 && get_property("_baseballInnings").to_int() == 2;
+            boolean [string] firstTier  = shadowFirst ? $strings[2278,2282] : $strings[768,2274];
+            boolean [string] secondTier = shadowFirst ? $strings[768,2274] : $strings[2278,2282];
+            for tier from 1 to 2 {
+                boolean [string] ids = tier == 1 ? firstTier : secondTier;
+                for x from 9 to 3 {
+                    if (FKPitchNum == 0 && x != YRPitchNum && ids contains lineup[x-1]) {
+                        FKPitchNum = x;
+                        set_property("pitchNum" + x, "3");
+                    }
                 }
+            }
+            for x from 9 to 3 {
                 // Banish (third pitch) only activates if slot 9 is already claimed by another outcome
                 if (BanishPitchNum == 0 && $strings[1140,1136,1137,1138] contains lineup[x-1]
                     && (YRPitchNum == 9 || FKPitchNum == 9)) {
@@ -1747,8 +1760,10 @@
                         abort("NCforce: cincho rest-down looped over 50 times with no progress -- camp rest free is probably failing");
                     if (my_familiar() != $familiar[Skeleton of Crimbo Past] && !use_familiar($familiar[Skeleton of Crimbo Past]))
                         abort("NCforce: could not select Skeleton of Crimbo Past.");
-                    if (my_mp() == my_maxmp() && my_hp() == my_maxhp())
-                        abort("figure out the new thing that let's you rest at max hp/mp");
+                    if (my_mp() == my_maxmp() && my_hp() == my_maxhp()){
+                        visit_url("account.php?am=1&pwd="+my_hash()+"&action=flag_allowrestwhenfull&value=1&ajax=1");
+                        visit_url("campground.php?rest");
+                    } else
                     cli_execute("camp rest free campground");
                     manaBurn(700);
                 }
