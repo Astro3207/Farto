@@ -550,32 +550,24 @@
     int highHPTarget()
         return (23 * passiveDamage()) + estimatedIceDamage();
 
+    // Remove the effect adding the most to my highest buffed stat. Percent bonuses
+    // scale off the limited base stat (50), so value each effect at 50 * pct/100 + flat.
     boolean uneffectBuff(){
-        float [stat] adjBase_Stat = {
-            $stat[muscle]:50,
-            $stat[mysticality]:50,
-            $stat[moxie]:50
-        };
+        int limitedBase = 50;
         stat st = $stat[muscle];
         foreach sta in $stats[mysticality, moxie]{
             if (my_buffedstat(sta) > my_buffedstat(st))
                 st = sta;
         }
         effect toRemove;
-        int statBuff;
+        float statBuff = 0;
         foreach ef in my_effects( ){
             if ((numeric_modifier(ef,"familiar weight")+numeric_modifier(ef,"item drop")+numeric_modifier(ef,"meat drop")) > 0)
                 continue;
-            if ((numeric_modifier(ef, to_string(st) + " Percent")/100)*adjBase_Stat[st] > statBuff){
-                statBuff = (numeric_modifier(ef, to_string(st) + " Percent")/100)*adjBase_Stat[st];
-                toRemove = ef;
-            }
-        }
-        foreach ef in my_effects( ){
-            if (numeric_modifier(ef,"familiar weight") > 0)
-                continue;
-            if (numeric_modifier(ef, to_string(st)) > statBuff){
-                statBuff = numeric_modifier(ef, to_string(st));
+            float gain = limitedBase * numeric_modifier(ef, to_string(st) + " Percent") / 100.0
+                + numeric_modifier(ef, to_string(st));
+            if (gain > statBuff){
+                statBuff = gain;
                 toRemove = ef;
             }
         }
@@ -583,6 +575,7 @@
         // wine-befouled), or the uneffect didn't take -- tell the caller to stop.
         if (toRemove == $effect[none])
             return false;
+        print("uneffectBuff: removing " + toRemove + " (worth " + statBuff + " " + st + ")", "blue");
         if (!cli_execute("uneffect " + toRemove))
             return false;
         return have_effect(toRemove) == 0;

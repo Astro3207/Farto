@@ -220,7 +220,7 @@ void finalChores(){
     cli_execute("garden pick");
     cli_execute("av-snapshot.ash");
     retrieve_item(5, $item[unblemished pearl]);
-    retrieve_item(1, $item[cryptic puzzle box]);
+    retrieve_item(1, $item[intriguing puzzle box]);
     codpiece("unblemished pearl,unblemished pearl,unblemished pearl,unblemished pearl,unblemished pearl");
 }
 

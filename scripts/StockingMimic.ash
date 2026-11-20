@@ -1982,20 +1982,32 @@ void neverendingParty(){
 }
 
 void luckyD1(){
-    abort("switch to moister oyster");
+    if (have_effect($effect[One Coin In a Fountain]) == 0){
+        if (familiar_weight($familiar[comma chameleon]) >= 7 || familiar_weight($familiar[grey goose]) >= 7){
+            set_property("subscript","pinkslip");
+            if (familiar_weight($familiar[grey goose]) >= 7)
+                set_property("famOverride","grey goose");
+            else
+                altFam($familiar[grey goose]);
+            retrieve_item($item[mer-kin pinkslip]);
+            adv1($location[the dive bar],0,"skill 7410; if hascombatitem 3775; use 3775; endif;");
+        }
+        roseFountain();
+    }
     while (have_effect($effect[Lucky!]) > 0 && my_inebriety() <= inebriety_limit()){
-            if (have_familiar($familiar[robortender])){
-                use_familiar($familiar[Robortender]);
-                set_property("famOverride","robortender");
-                if (!contains_text(get_property("_roboDrinks"), "drive-by shooting")){
-                    retrieve_item($item[drive-by shooting]);
-                    visit_url("inventory.php?action=robooze&which=1&whichitem=9396");
-                }
-            }else
-                set_property("famOverride","jill-of-all-trades");
-            set_property("script","embezzler");
-            set_property("unconditionalOverride","meat drop, equip mafia pointer finger");
-            adv1($location[Cobb's knob treasury]);
+        abort();
+        if (have_familiar($familiar[robortender])){
+            use_familiar($familiar[Robortender]);
+            set_property("famOverride","robortender");
+            if (!contains_text(get_property("_roboDrinks"), "drive-by shooting")){
+                retrieve_item($item[drive-by shooting]);
+                visit_url("inventory.php?action=robooze&which=1&whichitem=9396");
+            }
+        }else
+            set_property("famOverride","jill-of-all-trades");
+        set_property("script","embezzler");
+        set_property("unconditionalOverride","meat drop, equip mafia pointer finger");
+        adv1($location[Cobb's knob treasury]);
     }
     clearOverrides();
 }
@@ -2997,6 +3009,7 @@ void locationBasedAdventuring(){
         if (!restOfHiddenCity())
             break;
     }
+    luckyD1();
     step("phase: bulkFK habitat recall");
     habitatRecall();
     step("phase: bulkFK backup camera");
@@ -3020,7 +3033,6 @@ void locationBasedAdventuring(){
         main@preadventure( );
         use($item[envyfish egg]);
     }
-    luckyD1();
     locationBasedWeakMonsters();
 }
 void dinnerLiverSpleen(){
@@ -3052,8 +3064,6 @@ void bulkFKD1(){
     equip($slot[acc3],timeBadge());
     buffML($monster[Flaming leaflet]);
     locationBasedAdventuring();
-    if (have_effect($effect[One Coin In a Fountain]) == 0)
-        roseFountain();
     if (my_spleen_use() < 10){
         dinnerLiverSpleen();
         use_familiar($familiar[comma chameleon]);
