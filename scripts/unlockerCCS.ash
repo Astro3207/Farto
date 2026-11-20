@@ -1802,6 +1802,40 @@ void mimic_shadow_guy_setup(){
         return true;
     }
 
+    // Marinara Trench as one BALLS submission (after the live dart throws): farming
+    // extras, jurassic acid, acorndion, crit, 3 attacks, then Saucegeyser to the end.
+    // Returns false (nothing submitted) when the ASH path must run instead.
+    boolean trenchMacro(string page_text){
+        // free_kill() only uses acid/darts for farto and non-looseFK FreeKill; anything else stays ASH.
+        if (get_property("script") != "farto"
+                && !(get_property("script") == "FreeKill" && get_property("subscript") != "looseFK"))
+            return false;
+        if (!mimic_macro_ready(false))
+            return false;
+        dart();
+        if (current_round() == 0) return true;
+        string macro;
+        if (have_skill($skill[extract]))
+            macro += mimic_available_skill($skill[extract]);
+        foreach it in $items[porquoise-handled sixgun, pulled red taffy]{
+            if (it == $item[pulled red taffy] && last_monster() == $monster[Eldritch Tentacle]) continue;
+            if (have_item(it))
+                macro += mimic_if("hascombatitem " + to_int(it), mimic_item(it));
+        }
+        if (to_int(get_property("_pantsgivingCrumbs")) < 9)
+            macro += mimic_available_skill($skill[pocket crumbs]);
+        if (freeKillSkillAllowed($skill[Spit jurassic acid], page_text))
+            macro += mimic_available_skill($skill[Spit jurassic acid]);
+        if (have_equipped($item[legendary acorndion]))
+            macro += mimic_available_skill($skill[Cadenza]) + mimic_available_skill($skill[Cone of Zydeco]);
+        macro += my_class() == $class[seal clubber] ? mimic_skill($skill[Furious Wallop]) : "attack;";
+        macro += "attack;attack;attack;";
+        int geyser = to_int($skill[Saucegeyser]);
+        macro += mimic_while(mimic_before(30) + " && hasskill " + geyser, "skill " + geyser + ";");
+        macro += "abort \"Trench fight survived: Saucegeyser unavailable or round limit reached\";";
+        return mimic_submit(macro);
+    }
+
     // Marinara Trench: banish belles/fisherfish (divers get Fishy on seal clubbers), then farm.
     boolean marinaraTrench(string page_text){
         if (!contains_text(get_property("banishedPhyla"), "fish")){
@@ -1814,6 +1848,8 @@ void mimic_shadow_guy_setup(){
                     use_skill(combatBan());
             }
         }
+        if (current_round() == 0) return true;
+        if (trenchMacro(page_text)) return true;
         farmingStuff();
         free_kill(page_text);
         if (current_round() == 0) return true;

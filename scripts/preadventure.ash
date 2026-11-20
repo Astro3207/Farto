@@ -233,7 +233,7 @@ string bonusGear(){
     }
 
     bonus[$item[Pantsgiving]] = pantsgivingValue();
-    bonus[$item[pantogram pants]] = pantogramValue();
+    bonus[$item[pantogram pants]] = round(pantogramValue() / 10) * 10;   // nearest 10
 
     bonus[$item[mafia pointer finger ring]] = pointerRingValue();
     bonus[$item[lucky gold ring]] = LGRValue();
@@ -341,6 +341,27 @@ void adventureOutfit(string objective){
             famEquipKey = "savedShadowFamEquip_" + shadowProfile;
             outfitName = "farto shadow " + shadowProfile;
             context += ";" + today_to_string() + ";" + my_ascensions();
+        } else if (!gingerbread){
+            // Dedicated outfit slots so these don't evict the general "farming" cache.
+            // Location slots first; the sword slot drops location from its context
+            // (underwater is already in the objective as ", sea").
+            string outfitSlot;
+            if (my_location() == $location[The Marinara Trench])
+                outfitSlot = "Trench";
+            else if (my_location() == $location[Cobb's Knob Treasury])
+                outfitSlot = "Treasury";
+            else if ($locations[An Overgrown Shrine (Northeast), An Overgrown Shrine (Southwest),
+                    An Overgrown Shrine (Southeast), An Overgrown Shrine (Northwest)] contains my_location())
+                outfitSlot = "Shrine";
+            else if (my_familiar() == $familiar[sword of s words]){
+                outfitSlot = "Sword";
+                context = get_property("_seadentWaveZone") + ";" + my_familiar();
+            }
+            if (outfitSlot != ""){
+                cacheKey = "saved" + outfitSlot + "Maximizer";
+                famEquipKey = "saved" + outfitSlot + "FamEquip";
+                outfitName = "farto " + to_lower_case(outfitSlot);
+            }
         }
         // Saved outfits restore the parka item without setting its requested mode.
         matcher parka = create_matcher("(?i)parka \\(([a-z]+)\\)", objective);
