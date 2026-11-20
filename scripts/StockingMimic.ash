@@ -208,11 +208,11 @@ void prepBuffs(){
         visit_url("clan_rumpus.php?action=click&spot=4&furni=1");
         visit_url("showclan.php?whichclan=" + get_property("homeClanID").to_int() + "&action=joinclan&confirm=on");
     }
-    while (have_effect($effect[blue swayed]) < 50)
+    while (have_effect($effect[blue swayed]) < 45)
         use($item[pulled blue taffy]);
-    while (have_effect($effect[Cold Hearted]) < 20)
+    while (have_effect($effect[Cold Hearted]) < 15)
         use($item[love song of icy revenge]);
-    while (have_effect($effect[She Ate Too Much Candy]) < 25)
+    while (have_effect($effect[She Ate Too Much Candy]) < 20)
         use($item[Prunets]);
     //meat drop
     foreach ef in $effects[Incredibly Well Lit,Loded,Meet the Meat,Tubes of Universal Meat,Holiday Bliss,So You Can Work More...,Legendary Pasta Eyeball,Polka of Plenty,Swimming with Sharks,fat leon's phat loot lyric]{
@@ -1981,7 +1981,8 @@ void neverendingParty(){
     }
 }
 
-void embezzlerD1(){
+void luckyD1(){
+    abort("switch to moister oyster");
     while (have_effect($effect[Lucky!]) > 0 && my_inebriety() <= inebriety_limit()){
             if (have_familiar($familiar[robortender])){
                 use_familiar($familiar[Robortender]);
@@ -2434,7 +2435,10 @@ familiar famXpTarget(){
     int yeti = yetiXpNeeded();
     boolean eggsLayable = to_int(get_property("_backUpUses")) < 11;
     familiar fam = (timeFam == true) ? $familiar[comma chameleon] : $familiar[mini kiwi];
-    if (mimic > 0 && (eggsLayable || yeti <= 0))
+    // Day 1: the goose takes XP first until it reaches 49 experience (weight 7).
+    if (dayType() == 0 && have_familiar($familiar[grey goose]) && $familiar[grey goose].experience < 49)
+        fam = $familiar[grey goose];
+    else if (mimic > 0 && (eggsLayable || yeti <= 0))
         fam = $familiar[chest mimic];
     else if (yeti > 0)
         fam = $familiar[cooler yeti];
@@ -3016,7 +3020,7 @@ void locationBasedAdventuring(){
         main@preadventure( );
         use($item[envyfish egg]);
     }
-    embezzlerD1();
+    luckyD1();
     locationBasedWeakMonsters();
 }
 void dinnerLiverSpleen(){

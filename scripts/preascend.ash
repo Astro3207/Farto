@@ -16,7 +16,7 @@ void Nightcap(){
     cli_execute("mood apathetic; uneffect cletus");
     if (get_property("lawOfAveragesAvailable").to_boolean())
         use($item[law of averages]);
-    if (get_property("farmKnucklebones") == "true" && get_property("_knuckleboneDrops").to_int() < 100 && item_amount($item[knucklebone]) < 1000){
+    if (get_property("farmKnucklebones") == "true" && get_property("_knuckleboneDrops").to_int() < 100 && item_amount($item[knucklebone]) < 10000){
         equip($slot[acc3],$item[devilbone rosary]);
         equip($slot[acc2],$item[angelbone dice]);
         cli_execute("CONSUME ALL");
@@ -53,7 +53,7 @@ void drunkInko(){
     starter();
     set_property("script","farto");
     while (my_adventures() > 0){
-        if (get_property("farmKnucklebones") == "true" && get_property("_knuckleboneDrops").to_int() < 100 && item_amount($item[knucklebone]) < 1000){
+        if (get_property("farmKnucklebones") == "true" && get_property("_knuckleboneDrops").to_int() < 100 && item_amount($item[knucklebone]) < 10000){
             set_property("famOverride","Skeleton of Crimbo Past");
             set_property("maxOverride","item drop");   // drop trenchTurn()'s sea objective
             adv1($location[the skeleton store]);
@@ -93,7 +93,7 @@ void spendGrimacePrimeMaps(){
                 abort();
             }
         } else if (get_property("farmKnucklebones").to_boolean() && get_property("_knuckleboneDrops").to_int() < 100
-            && item_amount($item[knucklebone]) < 1000){
+            && item_amount($item[knucklebone]) < 10000){
             set_property("famOverride","skeleton of crimbo past");
             set_property("maxOverride","item drop");
             adv1($location[the skeleton store]);
@@ -220,6 +220,7 @@ void finalChores(){
     cli_execute("garden pick");
     cli_execute("av-snapshot.ash");
     retrieve_item(5, $item[unblemished pearl]);
+    retrieve_item(1, $item[cryptic puzzle box]);
     codpiece("unblemished pearl,unblemished pearl,unblemished pearl,unblemished pearl,unblemished pearl");
 }
 

@@ -313,8 +313,7 @@ stockLevel [item] combatStock = {
 };
 
 boolean underwaterAdventure(){
-    return my_location() != $location[none]
-        && (my_location().environment == "underwater" || get_property("_seadentWaveZone") == my_location().to_string());
+    return my_location() != $location[none] && (my_location().environment == "underwater" && get_property("_seadentWaveZone") != my_location().to_string());
 }
 
 boolean underwaterReady(){
