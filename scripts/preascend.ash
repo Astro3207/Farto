@@ -12,6 +12,7 @@ void step(string msg){
 void Nightcap(){
     if (my_inebriety() > inebriety_limit())
         return;
+    castATSong($skill[ode to booze],1);
     whitelist("homeclan");
     cli_execute("mood apathetic; uneffect cletus");
     if (get_property("lawOfAveragesAvailable").to_boolean())
@@ -35,6 +36,7 @@ void Nightcap(){
     use_familiar($familiar[Stooper]);
     equip($slot[acc3],$item[devilbone rosary]);
     equip($slot[acc2],$item[angelbone dice]);
+    castATSong($skill[ode to booze],1);
     cli_execute("CONSUME NIGHTCAP");
     cli_execute("unequip devilbone rosary; unequip angelbone dice");
     equip($item[drunkula's wineglass]);
@@ -54,6 +56,7 @@ void drunkInko(){
     set_property("script","farto");
     while (my_adventures() > 0){
         if (get_property("farmKnucklebones") == "true" && get_property("_knuckleboneDrops").to_int() < 100 && item_amount($item[knucklebone]) < 10000){
+            use_familiar($familiar[skeleton of crimbo past]);
             set_property("famOverride","Skeleton of Crimbo Past");
             set_property("maxOverride","item drop");   // drop trenchTurn()'s sea objective
             adv1($location[the skeleton store]);

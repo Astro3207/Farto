@@ -343,8 +343,8 @@ void adventureOutfit(string objective){
             context += ";" + today_to_string() + ";" + my_ascensions();
         } else if (!gingerbread){
             // Dedicated outfit slots so these don't evict the general "farming" cache.
-            // Location slots first; the sword slot drops location from its context
-            // (underwater is already in the objective as ", sea").
+            // Location slots first and need no context; the sword slot keeps
+            // wave zone + familiar but drops location.
             string outfitSlot;
             if (my_location() == $location[The Marinara Trench])
                 outfitSlot = "Trench";
@@ -358,6 +358,9 @@ void adventureOutfit(string objective){
                 context = get_property("_seadentWaveZone") + ";" + my_familiar();
             }
             if (outfitSlot != ""){
+                // Location slots never change zone; wave/underwater shows up in the objective.
+                if (outfitSlot != "Sword")
+                    context = outfitSlot;
                 cacheKey = "saved" + outfitSlot + "Maximizer";
                 famEquipKey = "saved" + outfitSlot + "FamEquip";
                 outfitName = "farto " + to_lower_case(outfitSlot);
