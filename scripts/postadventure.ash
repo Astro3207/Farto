@@ -970,6 +970,7 @@ void postAdvCore(){
             set_property("famOverride", "peace turkey");
             set_property("mainOverride",", equip june cleaver");
             set_property("acc1Override", ", equip spring shoes");
+            set_property("bonusOverride", " ");
             set_auto_attack(0);
             set_location($location[Cobb's Knob Treasury]);
             if (!cli_execute("preadventure.ash") || my_familiar() != $familiar[peace turkey]

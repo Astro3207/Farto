@@ -141,8 +141,12 @@ void bladdering(){
 void inko(){
     setDropWeighting($location[The Marinara Trench], 433);
     set_property("famOverride","");
-    if (!have_familiar($familiar[robortender]))
+    if (have_effect($effect[everything looks red]) == 0 && bullseyeReady() >= 2)
+        set_property("famOverride","sword of s words");
+    else if (!have_familiar($familiar[robortender]))
         altFam($familiar[robortender]);
+    else
+        set_property("famOverride","");
     dartHolster();
     returnPantsgiving();
     if (get_property("_floundryItemCreated") == "false"){

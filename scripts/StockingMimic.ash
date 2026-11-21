@@ -2849,7 +2849,8 @@ void bulkFKD2(){
     if (get_campground() contains $item[Witchess Set] && !get_property("_witchessBuff").to_boolean())
         cli_execute("witchess buff");
     campawayBuffs();
-    earlyBaseball();
+    if (get_property("baseballTeam") != "" && get_property("_shadowBricksUsed").to_int() < 13)
+        earlyBaseball();
     if (weakMonstersLeft())
         weakMonsters();
     step("phase: August Golem");

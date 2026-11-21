@@ -229,7 +229,8 @@ string bonusGear(){
     if (dayType() == 1){
         float goblinValue = 150 + adjusted_meat_drop($monster[sausage goblin]);
         goblinValue = round((sausage_goblin_chance() * goblinValue)/10) * 10;
-        bonus[$item[Kramco Sausage-o-Matic&trade;]] = goblinValue;
+        if (goblinValue > snowglobeValue())
+            bonus[$item[Kramco Sausage-o-Matic&trade;]] = goblinValue;
     }
 
     bonus[$item[Pantsgiving]] = pantsgivingValue();
