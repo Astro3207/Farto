@@ -313,73 +313,66 @@
 
     boolean [effect] manaBurnEffects = $effects[Only Dogs Love a Drunken Sailor, Legendary Pasta Eyeball,disco fever,Mariachi Mood,Blubbered Up,
         Singer's Faithful Ocelot, Leash of Linguini, Empathy, Thoughtful Empathy,Slippery as a Seal,
-        Polka of Plenty, Tubes of Universal Meat, Lubricating Sauce, Musk of the Moose,Attracting Snakes];
+        Polka of Plenty, Tubes of Universal Meat, Lubricating Sauce, Musk of the Moose,Attracting Snakes,Blood Bond];
+
+    boolean [effect] manaBurnEffectsFinal = $effects[Only Dogs Love a Drunken Sailor, Legendary Pasta Eyeball,disco fever,Mariachi Mood,Blubbered Up,
+        Singer's Faithful Ocelot, Leash of Linguini, Empathy, Thoughtful Empathy,Slippery as a Seal,
+        Polka of Plenty, Tubes of Universal Meat, Lubricating Sauce, Musk of the Moose,Attracting Snakes,Carlweather's Cantata of Confrontation,
+        Fat Leon's Phat Loot Lyric,Blood Bond,Disco Leer,Strength of the Tortoise];
 
     boolean [effect] manaBurnEffectsD1 = $effects[Only Dogs Love a Drunken Sailor,
         Singer's Faithful Ocelot, Leash of Linguini, Empathy, Thoughtful Empathy,
         Polka of Plenty, Tubes of Universal Meat, Lubricating Sauce, Strength of the Tortoise,Musk of the Moose,Attracting Snakes,Quiet Desperation,Song of Bravado,Ur-Kel's Aria of Annoyance,
         Drescher's Annoying Noise,Legendary Penne Fedora,Pride of the Puffin,Slippery as a Seal,Blubbered Up,Big,Blubbered Up,Disco State of Mind];
 
+    // Spend MP above reserve extending the shortest useful buff until each covers
+    // the turns left (day 1, day 2 low-weight, and day 2 lists differ).
     void manaBurn(int reserve){
-        if (dayType() == 0){
+        boolean [effect] pool;
+        boolean d1 = dayType() == 0;
+        boolean stillEating = false;   // day 2 full weight: more turns coming from food
+        if (d1){
+            pool = manaBurnEffectsD1;
             if (have_effect($effect[ode to booze]) > 0)
                 cli_execute("uneffect ode to booze");
-            while (my_mp() > 800){
-                effect best = $effect[none];
-                foreach ef in manaBurnEffectsD1 {
-                    if (!(periledLocations() contains $location[The Caliginous Abyss]) && (ef == $effect[Ur-Kel's Aria of Annoyance]|| ef ==$effect[Drescher's Annoying Noise]))
-                        continue;
-                    skill sk = to_skill(ef);
-                    int turns = have_effect(ef);
-                    if (!have_skill(sk) || (isSong(ef) && !songFits(sk)))
-                        continue;
-                    if (turns >= my_adventures() || my_mp() - mp_cost(sk) < reserve)
-                        continue;
-                    if (best == $effect[none] || turns < have_effect(best))
-                        best = ef;
-                }
-                if (best == $effect[none])
-                    return;
-                skill burnSkill = to_skill(best);
-                int perCast = max(1, turns_per_cast(burnSkill));
-                int needed = ceil((my_adventures() - have_effect(best)) / to_float(perCast));
-                int casts = max(1, min(needed, (my_mp() - reserve) / mp_cost(burnSkill)));
-                int before = have_effect(best);
-                if (isSong(best))
-                    castATSong(burnSkill, casts);
-                else
-                    cli_execute(best.default.replace_string("cast 1 ", "cast " + casts + " "));
-                if (have_effect(best) <= before)
-                    return;
+        } else if (dayType() == 1 && numeric_modifier("familiar weight") < 300)
+            pool = manaBurnEffectsFinal;
+        else if (dayType() == 1){
+            pool = manaBurnEffects;
+            stillEating = true;
+        } else
+            return;
+        boolean abyss = periledLocations() contains $location[The Caliginous Abyss];
+        while (my_mp() > 800){
+            int turnEst = (stillEating && my_fullness() < fullness_limit()) ? 1000 : (my_adventures() + (dayType() == 1 && my_inebriety() <= inebriety_limit() ? 100 : 0));
+            effect best = $effect[none];
+            foreach ef in pool {
+                if (d1 && !abyss && $effects[Ur-Kel's Aria of Annoyance, Drescher's Annoying Noise] contains ef)
+                    continue;
+                skill sk = to_skill(ef);
+                int turns = have_effect(ef);
+                if (!have_skill(sk) || (isSong(ef) && !songFits(sk)))
+                    continue;
+                if (turns >= turnEst || my_mp() - mp_cost(sk) < reserve)
+                    continue;
+                if (best == $effect[none] || turns < have_effect(best))
+                    best = ef;
             }
-        } else if (dayType() == 1){
-            while (my_mp() > 800){
-                int turnEst = my_fullness() < fullness_limit() ? 1000 : my_adventures();
-                effect best = $effect[none];
-                foreach ef in manaBurnEffects {
-                    skill sk = to_skill(ef);
-                    int turns = have_effect(ef);
-                    if (!have_skill(sk) || (isSong(ef) && !songFits(sk)))
-                        continue;
-                    if (turns >= turnEst || my_mp() - mp_cost(sk) < reserve)
-                        continue;
-                    if (best == $effect[none] || turns < have_effect(best))
-                        best = ef;
-                }
-                if (best == $effect[none])
-                    return;
-                skill burnSkill = to_skill(best);
-                int perCast = max(1, turns_per_cast(burnSkill));
-                int needed = ceil((turnEst - have_effect(best)) / to_float(perCast));
-                int casts = max(1, min(needed, (my_mp() - reserve) / mp_cost(burnSkill)));
-                int before = have_effect(best);
-                if (isSong(best))
-                    castATSong(burnSkill, casts);
-                else
-                    cli_execute(best.default.replace_string("cast 1 ", "cast " + casts + " "));
-                if (have_effect(best) <= before)
-                    return;
-            }
+            if (best == $effect[none])
+                return;
+            skill burnSkill = to_skill(best);
+            if (best == $effect[blood bond])
+                burnSkill = $skill[cannelloni cocoon];
+            int perCast = max(1, turns_per_cast(burnSkill));
+            int needed = ceil((turnEst - have_effect(best)) / to_float(perCast));
+            int casts = max(1, min(needed, (my_mp() - reserve) / mp_cost(burnSkill)));
+            int before = have_effect(best);
+            if (isSong(best))
+                castATSong(burnSkill, casts);
+            else
+                cli_execute(best.default.replace_string("cast 1 ", "cast " + casts + " "));
+            if (have_effect(best) <= before)
+                return;   // cast failed; don't spin
         }
     }
 

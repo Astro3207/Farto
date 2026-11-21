@@ -347,17 +347,16 @@ void adventureOutfit(string objective){
             // Location slots first and need no context; the sword slot keeps
             // wave zone + familiar but drops location.
             string outfitSlot;
-            if (my_location() == $location[The Marinara Trench])
+            if (my_familiar() == $familiar[sword of s words]){
+                outfitSlot = "Sword";
+                context = get_property("_seadentWaveZone") + ";" + my_familiar();
+            } else if (my_location() == $location[The Marinara Trench])
                 outfitSlot = "Trench";
             else if (my_location() == $location[Cobb's Knob Treasury])
                 outfitSlot = "Treasury";
             else if ($locations[An Overgrown Shrine (Northeast), An Overgrown Shrine (Southwest),
                     An Overgrown Shrine (Southeast), An Overgrown Shrine (Northwest)] contains my_location())
                 outfitSlot = "Shrine";
-            else if (my_familiar() == $familiar[sword of s words]){
-                outfitSlot = "Sword";
-                context = get_property("_seadentWaveZone") + ";" + my_familiar();
-            }
             if (outfitSlot != ""){
                 // Location slots never change zone; wave/underwater shows up in the objective.
                 if (outfitSlot != "Sword")
@@ -601,7 +600,7 @@ void preAdv(){
                 append(maximize, ", equip designer sweatpants");
             }
             // Acc1
-            string acc1 = boneOr($item[angelbone dice], get_property("acc1Override"));
+            string acc1 = boneOr($item[angelbone chopsticks], get_property("acc1Override"));
             if (acc1 != "")
                 append(maximize, acc1);
             else if (dartReady && (my_adventures() > 40 || dayType() == 1) && !have_equipped($item[drunkula's wineglass]))
@@ -613,10 +612,10 @@ void preAdv(){
             else if (vote)
                 append(maximize, ", equip &quot;I Voted!&quot; sticker");
             // Acc2
-            string acc2 = boneOr($item[angelbone chopsticks], get_property("acc2Override"));
+            string acc2 = boneOr($item[angelbone dice], get_property("acc2Override"));
             if (acc2 != "")
                 append(maximize, acc2);
-            else if (have_equipped($item[angelbone dice]))
+            else if (have_equipped($item[angelbone chopsticks]))
                 append(maximize, ", equip mafia thumb ring");
             else if (avalancheReady)
                 append(maximize, ", equip McHugeLarge left ski");
@@ -855,10 +854,10 @@ void mood(string function){
             if (have_effect(ef) == 0)
                 abort(ef + " did not increase");
         }
-        if (my_location() == $location[the marinara trench]){
-            cli_execute("gain meat drop 3 eff");
+        if (my_location() == $location[the marinara trench] && have_effect($effect[Donho's Bubbly Ballad]) == 0){
+            cli_execute("gain meat drop 3 eff " + my_adventures() + " turns");
             if (my_location().environment == "underwater")
-                cli_execute("gain better diver 3 eff");
+                cli_execute("gain better diver 3 eff " + my_adventures() + " turns");
         }
         setAutoRecovery();
     }

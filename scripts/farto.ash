@@ -140,7 +140,6 @@ void bladdering(){
 
 void inko(){
     setDropWeighting($location[The Marinara Trench], 433);
-    set_property("famOverride","");
     if (have_effect($effect[everything looks red]) == 0 && bullseyeReady() >= 2)
         set_property("famOverride","sword of s words");
     else if (!have_familiar($familiar[robortender]))
