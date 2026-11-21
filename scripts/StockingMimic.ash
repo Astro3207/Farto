@@ -1990,6 +1990,7 @@ void luckyD1(){
     if (have_effect($effect[One Coin In a Fountain]) == 0){
         if (familiar_weight($familiar[comma chameleon]) >= 7 || familiar_weight($familiar[grey goose]) >= 7){
             set_property("subscript","pinkslip");
+            underwaterPrep();
             if (familiar_weight($familiar[grey goose]) >= 7)
                 set_property("famOverride","grey goose");
             else
@@ -2000,19 +2001,10 @@ void luckyD1(){
         roseFountain();
     }
     while (have_effect($effect[Lucky!]) > 0 && my_inebriety() <= inebriety_limit()){
-        abort();
-        if (have_familiar($familiar[robortender])){
-            use_familiar($familiar[Robortender]);
-            set_property("famOverride","robortender");
-            if (!contains_text(get_property("_roboDrinks"), "drive-by shooting")){
-                retrieve_item($item[drive-by shooting]);
-                visit_url("inventory.php?action=robooze&which=1&whichitem=9396");
-            }
-        }else
-            set_property("famOverride","jill-of-all-trades");
-        set_property("script","embezzler");
-        set_property("unconditionalOverride","meat drop, equip mafia pointer finger");
-        adv1($location[Cobb's knob treasury]);
+        mimicprep();
+        retrieve_item($item[shadow brick]);
+        adv1($location[An Octopus's Garden]);
+        abort("success");
     }
     clearOverrides();
 }
@@ -2645,7 +2637,7 @@ void miscellaneousFams(){
                 set_property("acc1Override","");
             }
             altFam($familiar[Pair of Stomping Boots]);
-            if (get_property("_pantsgivingCount").to_int() < 50 || ((get_property("_pantsgivingFullness").to_int() > 450 || pantsgivingAvailable() > get_property("_pantsgivingFullness").to_int()) && dayType() == 0)){
+            if (get_property("_pantsgivingCount").to_int() < 50 || get_property("_pantsgivingCount").to_int() > 450 || pantsgivingAvailable() > get_property("_pantsgivingFullness").to_int()){
                 if (available_amount($item[pantsgiving]) == 0)
                     stashgrab($item[pantsgiving]);
                 if (available_amount($item[pantsgiving]) > 0)
@@ -3015,7 +3007,6 @@ void locationBasedAdventuring(){
         if (!restOfHiddenCity())
             break;
     }
-    luckyD1();
     step("phase: bulkFK habitat recall");
     habitatRecall();
     step("phase: bulkFK backup camera");
@@ -3027,6 +3018,7 @@ void locationBasedAdventuring(){
             cyberzone();
         }
     }
+    luckyD1();
     step ("phase: rose garden");
     roseGarden();
     if (my_spleen_use() < 15){

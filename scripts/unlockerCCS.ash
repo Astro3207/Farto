@@ -619,6 +619,7 @@ boolean mimic_regular_combat(string openers, boolean reanimatedInPrefix){
     if (get_property("FKRunEligible") == "true" || get_property("subscript") == "looseFK"
         || last_monster() == $monster[shadow guy] || last_monster().boss
         || my_location() == $location[Gingerbread Civic Center] || glacierFight()
+        || last_monster() == $monster[moister oyster]   // needs the shadow brick after stasis (mimicFreeKill)
         || (last_monster() == $monster[sausage goblin] && have_equipped($item[peridot of peril]))
         || (last_monster() == $monster[Black Crayon Crimbo Elf] && have_equipped($item[legendary seal-clubbing club]))
         || (get_property("_curveballMonster").to_monster() == last_monster()
@@ -1255,8 +1256,10 @@ void mimic_shadow_guy_setup(){
             }
         }
         if (have_equipped($item[unwrapped knock-off retro superhero cape])){
-            string pad = last_monster().boss ? "" : mimic_late_pad(28);
-            mimic_phase(pad + mimic_optional(mimic_skill($skill[Saucegeyser])));
+            // Geyser on 27 at the latest: a separate submission loses round 29, so the
+            // Cudgel finisher needs 28 (11/21 traveling hobo: geyser on 28, Cudgel "too late").
+            string pad = last_monster().boss ? "" : mimic_late_pad(27);
+            mimic_phase(pad + mimic_if(mimic_before(28), mimic_skill($skill[Saucegeyser])));
         }
         if (current_round() == 0 || mimic_weakling_finish()) return true;
         while (current_round() > 0 && current_round() < 29 && (last_monster() == $monster[X-32-F Combat Training Snowman] || monster_hp() > 9)){
@@ -1305,7 +1308,22 @@ void mimic_shadow_guy_setup(){
             if (to_int(get_property("_mildEvilPerpetrated")) < 3) use_skill($skill[perpetrate mild evil]);
             if (to_int(get_property("_batWingsSwoopUsed")) < 11)  use_skill($skill[swoop like a bat]);
         }
-        if (!mimic_stasis_batched){
+        // Moister oyster: dictionary stasis only until it drops below 600 HP, then the brick below.
+        boolean oysterDone = false;
+        if (!mimic_stasis_batched && last_monster() == $monster[moister oyster]){
+            if (mimic_macro_ready(true))
+                mimic_submit(mimic_while(mimic_before(29) + " && monsterhpabove 599",
+                        mimic_item($item[facsimile dictionary]) + mimic_heal(200)),
+                    "TGWH_OYSTER_LOW", 1, $item[none]);
+            else {
+                while (current_round() > 0 && current_round() < 29 && monster_hp() >= 600){
+                    throw_item($item[facsimile dictionary]);
+                    heal(200);
+                }
+            }
+            oysterDone = true;
+        }
+        if (!mimic_stasis_batched && !oysterDone){
             if (mimic_regular_combat()) return true;
             if (!mimic_remaining_stasis()){
                 while (current_round() > 0 && current_round() < 30 && monster_hp() > 9 && have_equipped($item[april shower thoughts shield])){
@@ -1339,6 +1357,8 @@ void mimic_shadow_guy_setup(){
         if (current_round() == 0) return true;
         if (my_location() == $location[Gingerbread Civic Center])
             throw_item($item[gingerbread cigarette]);
+        if (last_monster() == $monster[moister oyster])
+            throw_item($item[shadow brick]);
         if (current_round() == 0) return true;
         if (my_location() == $location[Shadow Rift (The Misspelled Cemetary)]
             && have_equipped($item[legendary acorndion]) && have_skill($skill[Cadenza])){
