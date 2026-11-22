@@ -1250,8 +1250,6 @@ void DMachine(){
     set_property("subscript","looseFK");
     retrieve_item(1,$item[drum machine]);
     main@preadventure( );
-    if (numeric_modifier("item drop") > 4500)
-        abort("shocking lick test");
     use($item[drum machine]);
     if (current_round() > 0)
         run_combat();
@@ -1443,7 +1441,8 @@ void earlyBaseball(){
                 set_property("subscript","looseFK");
                 set_property("acc2Override",", equip eternity codpiece");
                 set_property("backOverride",", equip retrocape (heck kill)"); 
-                set_property("acc3Override",", equip " + timeBadge());  
+                set_property("acc3Override",", equip " + timeBadge());
+                equip($slot[acc3], timeBadge());
                 buffML($monster[mer-kin tippler]);
                 adv1($location[The Dive Bar]);
                 fights++;
@@ -2841,7 +2840,7 @@ void bulkFKD2(){
     if (get_campground() contains $item[Witchess Set] && !get_property("_witchessBuff").to_boolean())
         cli_execute("witchess buff");
     campawayBuffs();
-    if (get_property("baseballTeam") != "" && get_property("_shadowBricksUsed").to_int() < 13)
+    if (get_property("baseballTeam") != "" && get_property("_baseballInnings").to_int() == 0)
         earlyBaseball();
     if (weakMonstersLeft())
         weakMonsters();

@@ -563,8 +563,10 @@ string mimic_stasis_body(string prefix, boolean reanimatedInPrefix){
 string mimic_finish_prefix(boolean shadowSetupDone){
     string macro = mimic_if(mimic_before(10), "abort \"Mimic finisher reached before round ten\";");
     boolean shortFinish = last_monster().boss || get_property("subscript") == "looseFK";
+    // Shadow guys have ~120-240 HP and passives deal ~35/round, so stop padding while
+    // the hat still has a live target (11/22: padding to 28 killed it before the hat).
     if (!shadowSetupDone && last_monster() == $monster[shadow guy] && shadowHatReady())
-        macro += (shortFinish ? "" : mimic_late_pad(28))
+        macro += (shortFinish ? "" : mimic_late_pad(28, " && monsterhpabove 75"))
             + mimic_finisher_action(mimic_skill($skill[PLACE YOUR HAT ON THEIR HEAD]));
     else if (!shadowSetupDone && last_monster() == $monster[shadow guy]){
         boolean gaze = gazeReady() && have_skill($skill[BCZ: Refracted Gaze]);
@@ -864,8 +866,15 @@ void mimic_shadow_guy_setup(){
         mimic_submit("", "TGWH_STASIS_COMPLETE", 10, $item[none]);
     }
     if (shadowHatReady()){
-        string pad = !isMimicFam() || get_property("subscript") == "looseFK" ? "" : mimic_late_pad(28);
-        if (!mimic_phase(pad + mimic_finisher_action(mimic_skill($skill[PLACE YOUR HAT ON THEIR HEAD]))))
+        string hat = mimic_finisher_action(mimic_skill($skill[PLACE YOUR HAT ON THEIR HEAD]));
+        boolean padded = isMimicFam() && get_property("subscript") != "looseFK";
+        // HP-guarded pad needs Manuel; without it, place the hat now rather than pad it to death.
+        if (padded && mimic_macro_ready(true)){
+            if (mimic_submit(mimic_late_pad(28, " && monsterhpabove 75") + hat, "TGWH_PHASE_COMPLETE", 1, $item[none]))
+                return;
+        } else if (mimic_phase(hat))
+            return;
+        if (current_round() > 0)
             use_skill($skill[PLACE YOUR HAT ON THEIR HEAD]);
         return;
     }
