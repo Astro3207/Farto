@@ -225,7 +225,7 @@ import mimicMacroBuilders.ash;
             || (my_familiar() == $familiar[comma chameleon] && get_property("commaFamiliar") == "Pair of Stomping Boots"))
         {
             if (current_round() > 0 && get_property("_banderRunaways").to_int() >= floor((my_familiar().familiar_weight() + weight_adjustment()) / 5.0))
-                abort("No free boot runaways remain with the current equipment.");
+                return;
             if (current_round() > 0) runaway();
         }
     }
@@ -396,6 +396,7 @@ boolean mimic_submit(string macro, string continuation, int minRound, item captu
     boolean timing = get_property("tgwh_fartoTiming") != "false";
     if (timing) print("[Mimic timing] batch_start round=" + submittedRound + " reads=" + mimic_reads
         + " monster=" + expectedMonster, "gray");
+    print("[Mimic macro] " + macro, "blue");
     set_property("lastMacroError", "");
     buffer response = visit_url("fight.php?action=macro&macrotext=" + url_encode(macro), true, true);
     if (timing) print("[Mimic timing] batch_end elapsed_ms=" + (now_to_int() - mimic_started)
@@ -1283,6 +1284,15 @@ void mimic_shadow_guy_setup(){
             mimic_submit(mimic_pad_macro(29) + mimic_cudgel_finish());
         }
         return true;
+    }
+
+    boolean pinkslip(){
+        if (get_property("subscript") == "pinkslip"){
+            use_skill($skill[Emit Matter Duplicating Drones]);
+            throw_item($item[mer-kin pinkslip]);
+            return true;
+        }
+        return false;
     }
 
     // Pocket Professor: lectures (+ thesis on day 2), candle, then sauce.
@@ -2180,6 +2190,7 @@ void consultFight(int round, monster mob, string page_text) {
 
     // 2. routines that end the fight
     if (weaklingFight()) return;
+    if (pinkslip()) return;
     if (professorFight()) return;
     if (mimicFreeKill(page_text)) return;
     if (witchessFight()) return;

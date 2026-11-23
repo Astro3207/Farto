@@ -170,6 +170,7 @@ void main(int whichchoice, string page) {
             run_choice(1);
             break;
 
+        case 118:
         case 567:
         case 693:
         case 857:

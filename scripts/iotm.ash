@@ -569,7 +569,7 @@
         if (toRemove == $effect[none])
             return false;
         print("uneffectBuff: removing " + toRemove + " (worth " + statBuff + " " + st + ")", "blue");
-        abort("Check where you can shave costs here");
+   //     abort("Check where you can shave costs here");
         if (!cli_execute("uneffect " + toRemove))
             return false;
         return have_effect(toRemove) == 0;

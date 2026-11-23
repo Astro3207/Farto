@@ -669,7 +669,7 @@ void preAdv(){
         setAutoRecovery();
         if (equipped_item($slot[codpiece5]) != $item[Tuesday's ruby])
             codpiece("heartstone,blood cubic zirconia,baseball diamond,tuesday's ruby,tuesday's ruby");
-        if (my_familiar() == $familiar[comma chameleon] && chameleon() != $familiar[stocking mimic] && get_property("subscript") != "NonSMFK" && get_property("subscript") != "stompingBoots"){
+        if (my_familiar() == $familiar[comma chameleon] && chameleon() != $familiar[stocking mimic] && get_property("subscript") != "NonSMFK" && get_property("subscript") != "stompingBoots" && get_property("subscript") != "pinkslip"){
             if (item_amount($item[bag of many confections]) == 0){
                 cli_execute("refresh all");
                 retrieve_item(1,$item[bag of many confections]);

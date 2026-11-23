@@ -1990,12 +1990,13 @@ void luckyD1(){
         if (familiar_weight($familiar[comma chameleon]) >= 7 || familiar_weight($familiar[grey goose]) >= 7){
             set_property("subscript","pinkslip");
             underwaterPrep();
+            set_auto_attack(0);
             if (familiar_weight($familiar[grey goose]) >= 7)
                 set_property("famOverride","grey goose");
             else
                 altFam($familiar[grey goose]);
             retrieve_item($item[mer-kin pinkslip]);
-            adv1($location[the dive bar],0,"skill 7410; if hascombatitem 3775; use 3775; endif;");
+            adv1($location[the dive bar]);
         }
         roseFountain();
     }
