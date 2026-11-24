@@ -90,7 +90,7 @@ import mimicMacroBuilders.ash;
 // ─── STATE CHECKS ─────────────────────────────────────────────────────────────
 
     boolean free_location(){
-        return $locations[cyberzone 3, cyberzone 2, cyberzone 1, The Red Zeppelin, An Unusually Quiet Barroom Brawl] contains my_location();
+        return $locations[cyberzone 3, cyberzone 2, cyberzone 1, An Unusually Quiet Barroom Brawl] contains my_location();
     }
 
     // A Glacier of Jerks native, not a zoneless monster (tentacle, wanderer) that only inherits my_location().
@@ -112,6 +112,10 @@ import mimicMacroBuilders.ash;
             suburban security civilian, vandal kid, terrible mutant,
             slime blob, government bureaucrat, Moleman, giant sandworm] contains last_monster();
     }
+
+    // Fights that cost a turn (or sit in a free zone) must not lose the kill to passive damage in stasis.
+    boolean stasisHPGuard()
+        return !free_monster() || free_location();
 
     boolean isMimicFam()
         return mimic_is_stocking();
@@ -412,6 +416,14 @@ boolean mimic_submit(string macro, string continuation, int minRound, item captu
         set_property("lastMacroError", "");
         return false;
     }
+    // KoL rejected the macro outright (no action, no abort): nothing happened, so the ASH route is safe.
+    if (macroError == "" && current_round() == submittedRound && my_turncount() == submittedTurns
+        && last_monster() == expectedMonster && get_property("_lastCombatActions") == submittedActions
+        && contains_text(response, "twiddle your thumbs")){
+        print("[Mimic macro] KoL took no action on the macro; falling back to ASH combat.", "red");
+        mimic_failed_probe = mimic_probe_key();
+        return false;
+    }
     boolean continued = continuation != "" && contains_text(macroError, continuation)
         && contains_text(response, continuation);
     boolean captured = capture != $item[none] && item_amount(capture) > capturesBefore
@@ -558,7 +570,7 @@ string mimic_copy_actions(){
 }
 
 string mimic_stasis_body(string prefix, boolean reanimatedInPrefix){
-    return mimic_ordinary_stasis(prefix, reanimatedInPrefix, mimic_copy_actions());
+    return mimic_ordinary_stasis(prefix, reanimatedInPrefix, mimic_copy_actions(), stasisHPGuard());
 }
 
 string mimic_finish_prefix(boolean shadowSetupDone){
@@ -722,7 +734,7 @@ boolean mimic_decision_combat(){
             && get_property("_curveballFightsLeft").to_int() > 0)
         || (my_location().zone == "Shadow Rift" && have_equipped($item[Flash Liquidizer Ultra Dousing Accessory])
             && get_property("_douseFoeUses").to_int() < 3 && get_property("_douseFoeSuccess") == "false")
-        || !mimic_macro_ready(have_equipped($item[April shower thoughts shield])))
+        || !mimic_macro_ready(have_equipped($item[April shower thoughts shield]) || stasisHPGuard()))
         return false;
     string macro = mimic_if(mimic_before(10), mimic_common_openers());
     if (my_location().zone == "Shadow Rift"){
@@ -741,7 +753,7 @@ boolean mimic_decision_combat(){
 // After replacements/openers have already run, batch only the remaining stasis.
 boolean mimic_remaining_stasis(){
     if (current_round() <= 0 || last_monster().boss
-        || !mimic_macro_ready(have_equipped($item[April shower thoughts shield]))) return false;
+        || !mimic_macro_ready(have_equipped($item[April shower thoughts shield]) || stasisHPGuard())) return false;
     return mimic_submit(mimic_stasis_body("", false),
         "TGWH_STASIS_COMPLETE", 10, $item[none]);
 }
@@ -1350,7 +1362,8 @@ void mimic_shadow_guy_setup(){
                     heal(100);
                 }
                 reanimate();
-                while (current_round() > 0 && current_round() < 10){
+                boolean hpGuard = stasisHPGuard();
+                while (current_round() > 0 && current_round() < 10 && (!hpGuard || monster_hp() > 9)){
                     throw_item($item[facsimile dictionary]);
                     purpleCandle();
                     if (last_monster() == copyTarget){

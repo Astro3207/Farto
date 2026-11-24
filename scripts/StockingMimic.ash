@@ -1304,6 +1304,7 @@ void prebaseballD(){
         if (have_effect($effect[Dis Abled]) == 0)
             use($item[devilish folio]);
         int fights = 0;
+        refreshBaseballTeam();
         while (!contains_text(get_property("baseballTeam"),"1139")){
             mimicprep();
             set_property("acc2Override",", equip eternity codpiece");
@@ -1998,6 +1999,7 @@ void luckyD1(){
             retrieve_item($item[mer-kin pinkslip]);
             adv1($location[the dive bar]);
         }
+        set_property("subscript","");
         roseFountain();
     }
     while (have_effect($effect[Lucky!]) > 0 && my_inebriety() <= inebriety_limit()){

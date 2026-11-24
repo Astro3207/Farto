@@ -87,7 +87,8 @@ string mimic_stasis_loop(int targetRound, boolean checkHP, string action,
     return mimic_while(condition, action) + (label == "" ? "" : "mark " + label + ";");
 }
 
-string mimic_ordinary_stasis(string macro, boolean reanimatedInPrefix, string copies){
+// checkHP stops the dictionary loop before passive damage can kill the foe.
+string mimic_ordinary_stasis(string macro, boolean reanimatedInPrefix, string copies, boolean checkHP){
     boolean shield = have_equipped($item[April shower thoughts shield]);
     if (shield)
         macro += mimic_stasis_loop(29, true,
@@ -102,8 +103,13 @@ string mimic_ordinary_stasis(string macro, boolean reanimatedInPrefix, string co
     string beforeTen = mimic_before(11);
     if (copies != "")
         macro += mimic_if(beforeTen, dictionary + copies + mimic_heal(200));
-    macro += mimic_stasis_loop(11, false, dictionary, 200, 0, "");
-    macro += mimic_if(beforeTen, "abort \"Mimic dictionary stasis ended early\";");
+    macro += mimic_stasis_loop(11, checkHP, dictionary, 200, 0, "");
+    // KoL silently rejects the whole macro on "!monsterhpabove", so nest the positive test instead.
+    if (checkHP)
+        macro += mimic_if(beforeTen, mimic_if("monsterhpabove 9",
+            "abort \"Mimic dictionary stasis ended early\";")
+            + "abort \"Mimic dictionary stasis stopped: monster HP low\";");
+    else macro += mimic_if(beforeTen, "abort \"Mimic dictionary stasis ended early\";");
     if (shield)
         macro += mimic_if(mimic_before(29) + " && monsterhpabove 9",
             "abort \"Mimic Shieldbutt stasis ended early\";");

@@ -111,7 +111,7 @@ float snowglobeValue(){
         if (!it.tradeable || !it.discardable) continue;
         if (it.inebriety > 0 || it.fullness > 0 || item_type(it) == "potion") pool[it] = true;
     }
-    float value = average_value(pool, 100000) * 0.13;
+    float value = average_value(pool, 12000) * 0.108;
     set_property("_snowglobeValue", value);
     return value;
 }

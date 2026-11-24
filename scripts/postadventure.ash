@@ -331,6 +331,7 @@ void level11Sprint(){
         adv1($location[The Shore, Inc. Travel Agency]);
     } else if (get_property("questL11Worship") == "step1" || get_property("questL11Worship") == "step2"){
         use($item[stone wool]);
+        set_property("famOverride","peace turkey");
         if (item_amount($item[the Nostril of the Serpent]) == 0 && get_property("questL11Worship") != "step2"){
             set_property("choiceAdventure582","1");
             set_property("choiceAdventure579","2");
@@ -565,9 +566,9 @@ void banishFish(){
 // ─── TURN SPENDERS (spendAdv) ────────────────────────────────────────────────
 
 void ELKPrep(){
-    if (have_effect($effect[everything looks yellow]) == 0)
+    if (have_effect($effect[everything looks yellow]) == 0 && (my_adventures() > 100 || dayType() == 1))
         set_property("shirtOverride",",equip parka (dilophosaur)");
-    else if (have_effect($effect[everything looks red]) == 0)
+    else if (have_effect($effect[everything looks red]) == 0 && (bullseyeReady() + get_property("_dartsLeft").to_int()) >= 3 && (my_adventures() > bullseyeCooldown() || dayType() == 1))
         set_property("acc1Override",", equip everfull dart holster");
 }
 
@@ -1076,6 +1077,7 @@ void spendAdv(){
     if (free_Kill()){
         if (get_property("script") == "6-kiss" || get_property("script") == "TTT" || get_property("script") == "slime")
             return;
+        clearOverrides();
         ELKPrep();
 
         if (to_int(get_property("blackForestProgress")) < 5 && numeric_modifier("combat rate") > -15)
