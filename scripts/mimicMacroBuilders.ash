@@ -77,18 +77,23 @@ string mimic_late_pad(int targetRound, string extraCondition){
 string mimic_late_pad(int targetRound){ return mimic_late_pad(targetRound, ""); }
 
 // Shared loop mechanics; callers retain their existing round/HP/healing policies.
-string mimic_stasis_loop(int targetRound, boolean checkHP, string action,
+// hpFloor > 0 keeps looping only while the monster has more than hpFloor HP.
+string mimic_stasis_loop(int targetRound, int hpFloor, string action,
     int healBelow, int breakAfter, string label){
     string condition = mimic_before(targetRound);
-    if (checkHP) condition += " && monsterhpabove 9";
+    if (hpFloor > 0) condition += " && monsterhpabove " + hpFloor;
     if (breakAfter > 0)
         action += mimic_if("pastround " + breakAfter, "goto " + label + ";");
     if (healBelow > 0) action += mimic_heal(healBelow);
     return mimic_while(condition, action) + (label == "" ? "" : "mark " + label + ";");
 }
+string mimic_stasis_loop(int targetRound, boolean checkHP, string action,
+    int healBelow, int breakAfter, string label){
+    return mimic_stasis_loop(targetRound, checkHP ? 9 : 0, action, healBelow, breakAfter, label);
+}
 
-// checkHP stops the dictionary loop before passive damage can kill the foe.
-string mimic_ordinary_stasis(string macro, boolean reanimatedInPrefix, string copies, boolean checkHP){
+// hpFloor > 0 stops the dictionary loop before passive damage takes the foe below it (0 = off).
+string mimic_ordinary_stasis(string macro, boolean reanimatedInPrefix, string copies, int hpFloor){
     boolean shield = have_equipped($item[April shower thoughts shield]);
     if (shield)
         macro += mimic_stasis_loop(29, true,
@@ -103,10 +108,10 @@ string mimic_ordinary_stasis(string macro, boolean reanimatedInPrefix, string co
     string beforeTen = mimic_before(11);
     if (copies != "")
         macro += mimic_if(beforeTen, dictionary + copies + mimic_heal(200));
-    macro += mimic_stasis_loop(11, checkHP, dictionary, 200, 0, "");
+    macro += mimic_stasis_loop(11, hpFloor, dictionary, 200, 0, "");
     // KoL silently rejects the whole macro on "!monsterhpabove", so nest the positive test instead.
-    if (checkHP)
-        macro += mimic_if(beforeTen, mimic_if("monsterhpabove 9",
+    if (hpFloor > 0)
+        macro += mimic_if(beforeTen, mimic_if("monsterhpabove " + hpFloor,
             "abort \"Mimic dictionary stasis ended early\";")
             + "abort \"Mimic dictionary stasis stopped: monster HP low\";");
     else macro += mimic_if(beforeTen, "abort \"Mimic dictionary stasis ended early\";");
@@ -115,8 +120,22 @@ string mimic_ordinary_stasis(string macro, boolean reanimatedInPrefix, string co
             "abort \"Mimic Shieldbutt stasis ended early\";");
     return macro;
 }
+// The Glacier of Jerks' combat quirks break BALLS macros, so Mimic code stays in ASH there.
+boolean mimic_macros_blocked(){
+    return my_location() == $location[The Glacier of Jerks];
+}
+
 void mimic_pad_ash(int targetRound){
     if (current_round() == 0) return;
+    if (mimic_macros_blocked()){
+        while (current_round() > 0 && current_round() < targetRound){
+            int roundBefore = current_round();
+            throw_item($item[facsimile dictionary]);
+            if (current_round() == roundBefore)
+                abort("Mimic ASH padding stalled; inspect combat before continuing.");
+        }
+        return;
+    }
     monster foe = last_monster();
     string macro = mimic_pad_macro(targetRound) + "abort \"TGWH_PADDING_COMPLETE\";";
     set_property("lastMacroError", "");

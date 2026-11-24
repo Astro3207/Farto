@@ -277,6 +277,7 @@ void main(){
                         visit_url("account.php?am=1&pwd="+my_hash()+"&action=flag_disablefacts&value=1&ajax=1");
                 }
                 inko();
+                if (my_adventures() < 10)
             } else if (my_class() == $class[pastamancer] && numeric_modifier($modifier[meat drop]) > 1700){
                 cowo();
             }else{

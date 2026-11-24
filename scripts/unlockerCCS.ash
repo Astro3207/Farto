@@ -117,6 +117,12 @@ import mimicMacroBuilders.ash;
     boolean stasisHPGuard()
         return !free_monster() || free_location();
 
+    // Monster HP the dictionary stasis must stay above (0 = no guard). Oysters keep 600 for the finisher.
+    int stasisHPFloor(){
+        if (last_monster() == $monster[moister oyster]) return 599;
+        return stasisHPGuard() ? 9 : 0;
+    }
+
     boolean isMimicFam()
         return mimic_is_stocking();
 
@@ -358,6 +364,7 @@ boolean mimic_macro_ready(boolean needsHP){
     mimic_reads = 0;
     mimic_requires_hp = needsHP;
     if (!have_skill($skill[Ambidextrous Funkslinging])) return false;
+    if (mimic_macros_blocked()) return false;
     if (needsHP && contains_text(last_monster().attributes, "NOMANUEL")){
         set_property("lastMacroError", "");
         return false;
@@ -570,7 +577,7 @@ string mimic_copy_actions(){
 }
 
 string mimic_stasis_body(string prefix, boolean reanimatedInPrefix){
-    return mimic_ordinary_stasis(prefix, reanimatedInPrefix, mimic_copy_actions(), stasisHPGuard());
+    return mimic_ordinary_stasis(prefix, reanimatedInPrefix, mimic_copy_actions(), stasisHPFloor());
 }
 
 string mimic_finish_prefix(boolean shadowSetupDone){
@@ -734,7 +741,7 @@ boolean mimic_decision_combat(){
             && get_property("_curveballFightsLeft").to_int() > 0)
         || (my_location().zone == "Shadow Rift" && have_equipped($item[Flash Liquidizer Ultra Dousing Accessory])
             && get_property("_douseFoeUses").to_int() < 3 && get_property("_douseFoeSuccess") == "false")
-        || !mimic_macro_ready(have_equipped($item[April shower thoughts shield]) || stasisHPGuard()))
+        || !mimic_macro_ready(have_equipped($item[April shower thoughts shield]) || stasisHPFloor() > 0))
         return false;
     string macro = mimic_if(mimic_before(10), mimic_common_openers());
     if (my_location().zone == "Shadow Rift"){
@@ -753,7 +760,7 @@ boolean mimic_decision_combat(){
 // After replacements/openers have already run, batch only the remaining stasis.
 boolean mimic_remaining_stasis(){
     if (current_round() <= 0 || last_monster().boss
-        || !mimic_macro_ready(have_equipped($item[April shower thoughts shield]) || stasisHPGuard())) return false;
+        || !mimic_macro_ready(have_equipped($item[April shower thoughts shield]) || stasisHPFloor() > 0)) return false;
     return mimic_submit(mimic_stasis_body("", false),
         "TGWH_STASIS_COMPLETE", 10, $item[none]);
 }
@@ -1362,8 +1369,8 @@ void mimic_shadow_guy_setup(){
                     heal(100);
                 }
                 reanimate();
-                boolean hpGuard = stasisHPGuard();
-                while (current_round() > 0 && current_round() < 10 && (!hpGuard || monster_hp() > 9)){
+                int hpFloor = stasisHPFloor();
+                while (current_round() > 0 && current_round() < 10 && (hpFloor == 0 || monster_hp() > hpFloor)){
                     throw_item($item[facsimile dictionary]);
                     purpleCandle();
                     if (last_monster() == copyTarget){
