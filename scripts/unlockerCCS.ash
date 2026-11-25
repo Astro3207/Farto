@@ -1254,7 +1254,6 @@ void mimic_shadow_guy_setup(){
             }
             heal(100);
         }
-        mimic_pad_ash(11);
         }
         if (glacierFight()){
             while (current_round() > 0 && last_monster() != $monster[Vivian Vibrian Vumian Varr] && item_amount($item[waffle]) > 0)
