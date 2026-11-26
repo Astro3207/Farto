@@ -756,7 +756,7 @@ void FKPrep(){
 		useMayamRings();
 	}
     doSpleen();
-    if (my_spleen_use() == 4 || my_spleen_use() == 6)
+    if (my_spleen_use() == 3 || my_spleen_use() == 5)
         cli_execute("synthesize greed");
     if (get_property("beGregariousCharges").to_int() == 0)
         chew (1,$item[Extrovermectin&trade;]);
@@ -2006,7 +2006,6 @@ void luckyD1(){
         mimicprep();
         retrieve_item($item[shadow brick]);
         adv1($location[An Octopus's Garden]);
-        abort("success");
     }
     clearOverrides();
 }

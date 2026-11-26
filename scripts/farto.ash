@@ -171,10 +171,11 @@ void inko(){
     } else if (!contains_text(get_property("legendaryAcornsPlanted"),"The Marinara Trench:SEA_FRUIT,BETTER_DIVER"))
         set_property("mainOverride", ", equip legendary acorndion");
     advWithBanish($location[The Marinara Trench], needBanish);
+    //sometimes sweat out some booze get's cast later in the day
+    if (my_adventures() < 10 && my_inebriety() < inebriety_limit())
+        cli_execute("CONSUME ALL");
     if (monodent)
         set_property("mainOverride","");
-    if (get_property("mainOverride") == ", equip legendary acorndion")
-        abort(); //debug line
 }
 
 void cowo(){
@@ -277,7 +278,6 @@ void main(){
                         visit_url("account.php?am=1&pwd="+my_hash()+"&action=flag_disablefacts&value=1&ajax=1");
                 }
                 inko();
-                if (my_adventures() < 10)
             } else if (my_class() == $class[pastamancer] && numeric_modifier($modifier[meat drop]) > 1700){
                 cowo();
             }else{

@@ -379,6 +379,9 @@ void adventureOutfit(string objective){
             if (underwater && !underwaterReady()) cached = false;
         }
         if (!cached){
+            //Maximizer breaks if it tries to equip certain items in main hand and offhand, such as cutlass. Add more as necessary
+            if (equipped_item($slot[off-hand]) == $item[cursed pirate cutlass])
+                cli_execute("unequip off-hand");
             set_property(cacheKey, "");
             if (!maximize(objective, false))
                 if (!maximize(objective, false))
