@@ -113,7 +113,7 @@ string mimic_ordinary_stasis(string macro, boolean reanimatedInPrefix, string co
     if (hpFloor > 0)
         macro += mimic_if(beforeTen, mimic_if("monsterhpabove " + hpFloor,
             "abort \"Mimic dictionary stasis ended early\";")
-            + "abort \"Mimic dictionary stasis stopped: monster HP low\";");
+            + "abort \"TGWH_STASIS_HP_LOW\";");
     else macro += mimic_if(beforeTen, "abort \"Mimic dictionary stasis ended early\";");
     if (shield)
         macro += mimic_if(mimic_before(29) + " && monsterhpabove 9",

@@ -423,6 +423,13 @@ boolean mimic_submit(string macro, string continuation, int minRound, item captu
         set_property("lastMacroError", "");
         return false;
     }
+    // Dictionary stasis stopped on the HP floor: the foe is still up, so hand the fight back to the ASH route.
+    if (contains_text(macroError, "TGWH_STASIS_HP_LOW") && contains_text(response, "TGWH_STASIS_HP_LOW")
+        && current_round() > 0 && last_monster() == expectedMonster){
+        print("[Mimic macro] Stasis stopped at round " + current_round() + ": monster HP low; continuing in ASH.", "orange");
+        set_property("lastMacroError", "");
+        return false;
+    }
     // KoL rejected the macro outright (no action, no abort): nothing happened, so the ASH route is safe.
     if (macroError == "" && current_round() == submittedRound && my_turncount() == submittedTurns
         && last_monster() == expectedMonster && get_property("_lastCombatActions") == submittedActions
