@@ -1290,7 +1290,7 @@ void mimic_shadow_guy_setup(){
             mimic_phase(pad + mimic_if(mimic_before(28), mimic_skill($skill[Saucegeyser])));
         }
         if (current_round() == 0 || mimic_weakling_finish()) return true;
-        while (current_round() > 0 && current_round() < 29 && (last_monster() == $monster[X-32-F Combat Training Snowman] || monster_hp() > 9)){
+        while (current_round() > 0 && current_round() < 28 && (last_monster() == $monster[X-32-F Combat Training Snowman] || monster_hp() > 9)){
             if (have_equipped($item[april shower thoughts shield]))
                 use_skill($skill[shieldbutt]);
             else
