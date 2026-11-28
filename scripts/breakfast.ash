@@ -179,7 +179,8 @@ void votingBooth(){
 void makeSausage(){
     if (!have_item($item[Kramco Sausage-o-Matic&trade;]))
         return;
-    while (get_property("_sausagesMade").to_int() < 23){
+    int make = isFartScauce() ? 28 : 23;
+    while (get_property("_sausagesMade").to_int() < make){
         while (get_property("sausageGrinderUnits").to_int() < 3000){
             retrieve_item(3,$item[dense meat stack]);
             visit_url("inventory.php?action=grind");

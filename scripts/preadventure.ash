@@ -469,7 +469,7 @@ void preAdv(){
     boolean greenReady = have_effect($effect[everything looks green]) == 0;
     boolean yellowReady = have_effect($effect[everything looks yellow]) == 0;
     boolean bcz = (my_basestat($stat[submoxie]) - 118881) > BCZcost("SweatBulletsCasts");
-    boolean vote = item_amount($item[&quot;I Voted!&quot; sticker]) > 0 && total_turns_played()%11 == 1 && get_property("_voteFreeFights").to_int() < 3;
+    boolean vote = item_amount($item[&quot;I Voted!&quot; sticker]) > 0 && total_turns_played()%11 == 1 && (get_property("_voteFreeFights").to_int() < 3 || (isFartScauce() && (get_property("_voteMonster") == "annoyed snake" || get_property("_voteMonster") == "slime blob")));
 
     buffer maximize;
     if (get_property("unconditionalOverride") != ""){
@@ -537,10 +537,7 @@ void preAdv(){
         // Accessories
         append(maximize, get_property("acc1Override"));
         append(maximize, get_property("acc2Override"));
-    //    if (get_property("acc2Override") != "")
-      //      append(maximize, get_property("acc2Override"));
-        //else if (MobiusNCReady())
-          //  append(maximize, ", equip mobius ring");
+
         append(maximize, get_property("acc3Override"));
         // Fam equip
         append(maximize, famEquip());
@@ -599,7 +596,10 @@ void preAdv(){
             else if (get_property("_pantsgivingCount").to_int() < 4 && available_amount($item[pantsgiving]) > 0
                     && !(hotZones contains my_location()))
                 append(maximize, ", equip pantsgiving");
-            else if ((get_property("sweat").to_int() < 90 && dayType() == 0) || (get_property("_sweatOutSomeBoozeUsed").to_int() < 3 && dayType() == 1)){
+            else if (my_fullness() == fullness_limit() && get_property("_pantsgivingFullness").to_int() < 2 && get_property("_pantsgivingCount").to_int() >= 50){
+                stashgrab($item[pantsgiving]);
+                append(maximize, ", equip pantsgiving");
+            } else if ((get_property("sweat").to_int() < 90 && dayType() == 0) || (get_property("_sweatOutSomeBoozeUsed").to_int() < 3 && dayType() == 1)){
                 append(maximize, ", equip designer sweatpants");
             }
             // Acc1

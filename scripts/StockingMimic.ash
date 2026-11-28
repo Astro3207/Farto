@@ -2638,7 +2638,7 @@ void miscellaneousFams(){
                 set_property("acc1Override","");
             }
             altFam($familiar[Pair of Stomping Boots]);
-            if (get_property("_pantsgivingCount").to_int() < 50 || (get_property("_pantsgivingCount").to_int() > 450 && get_property("_pantsgivingCount").to_int() < 501) || pantsgivingAvailable() > get_property("_pantsgivingFullness").to_int()){
+            if (get_property("_pantsgivingCount").to_int() < 50 || (get_property("_pantsgivingCount").to_int() > 450 && get_property("_pantsgivingCount").to_int() < 501) || (pantsgivingAvailable() > get_property("_pantsgivingFullness").to_int() && dayType() == 0)){
                 if (available_amount($item[pantsgiving]) == 0)
                     stashgrab($item[pantsgiving]);
                 if (available_amount($item[pantsgiving]) > 0)

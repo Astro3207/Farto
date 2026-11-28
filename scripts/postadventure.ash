@@ -766,7 +766,7 @@ void lawOfAverages(){
 void sweatpants(){
     if (get_property("_sweatOutSomeBoozeUsed").to_int() < 3 && my_inebriety() > 1 && get_property("sweat").to_int() >= 25)
         use_skill($skill[sweat out some booze]);
-    else if (to_int(get_property("_pantsgivingCount")) >= 500 && ((dayType() == 0 && my_adventures() > 100) || dayType() == 1) && get_property("sweat").to_int() >= 50){
+    else if (to_int(get_property("_pantsgivingCount")) >= 500 && ((dayType() == 0 && my_adventures() > 100) || dayType() == 1) && get_property("sweat").to_int() >= 90){
         use_skill($skill[Make Sweat-Ade]);
     }
 }
@@ -946,6 +946,8 @@ void postAdvCore(){
         visit_url("inventory.php?"+my_hash()+"&action=distill");
         run_choice(1);
     }
+    if (get_property("script") == "farto" && my_fullness() < fullness_limit())
+        cli_execute("CONSUME ORGANS 1 0 0");
     endOfDayHandling();
     if (get_property("script") == "FreeKill" && get_property("cursedMagnifyingGlassCount").to_int() == 13){
         aa("facsimile");
