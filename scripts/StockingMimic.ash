@@ -1067,7 +1067,7 @@ void shadowRealmFK(boolean bossLoop){
         string outfitProfile;
         if (get_property("rufusQuestType") == "entity"){
             if (get_property("shirtOverride") != ", equip jurassic parka (dilophosaur)"){
-                if (to_int(get_property("_spikolodonSpikeUses")) < 5 && have_effect($effect[everything looks yellow]) == 0){
+                if (to_int(get_property("_spikolodonSpikeUses")) < 5){
                     set_property("shirtOverride",", equip jurassic parka (spikolodon)");
                 } else {
                     set_property("shirtOverride","");
