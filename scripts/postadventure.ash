@@ -946,7 +946,7 @@ void postAdvCore(){
         visit_url("inventory.php?"+my_hash()+"&action=distill");
         run_choice(1);
     }
-    if (get_property("script") == "farto" && my_fullness() < fullness_limit())
+    if (get_property("script") == "farto" && my_fullness() < fullness_limit() && dayType() == 1)
         cli_execute("CONSUME ORGANS 1 0 0");
     endOfDayHandling();
     if (get_property("script") == "FreeKill" && get_property("cursedMagnifyingGlassCount").to_int() == 13){

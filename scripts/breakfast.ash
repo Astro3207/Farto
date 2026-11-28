@@ -181,13 +181,11 @@ void makeSausage(){
         return;
     int make = isFartScauce() ? 28 : 23;
     while (get_property("_sausagesMade").to_int() < make){
-        while (get_property("sausageGrinderUnits").to_int() < 3000){
-            retrieve_item(3,$item[dense meat stack]);
+        while (get_property("sausageGrinderUnits").to_int() < 4000){
+            retrieve_item(30,$item[dense meat stack]);
             visit_url("inventory.php?action=grind");
-            visit_url("choice.php?pwd="+ my_hash() +"&whichchoice=1339&option=1&qty=3&iid=258");
-            print(1);
+            visit_url("choice.php?pwd="+ my_hash() +"&whichchoice=1339&option=1&qty=30&iid=258");
         }
-        print (2);
         visit_url("inventory.php?action=grind");
         visit_url("choice.php?pwd="+ my_hash() +"&whichchoice=1339&option=2");
     }
