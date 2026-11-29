@@ -7,6 +7,7 @@ import StockingMimic.ash;
 // ─── PHASES ──────────────────────────────────────────────────────────────────
 
 void fillOrgans(){
+    castATSong($skill[The Ode to Booze]);
     int availableLiver = inebriety_limit() - my_inebriety() + to_int(!have_equipped($item[angelbone dice])) + to_int(!have_equipped($item[devilbone rosary])) + to_int((my_familiar() != $familiar[stooper]));
     if (availableLiver > 0)
         dinnerLiverSpleen();

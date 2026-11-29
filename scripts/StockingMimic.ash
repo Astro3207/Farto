@@ -343,35 +343,35 @@ int freeKillCount(string leg){
     int n;
     switch (leg) {
         case "both":
-            if (dayType() == 1)
-                break;
-            foreach pref, cap in freeKillCap {
-                if (freeKillGate contains pref && !freeKillGate[pref])
-                    continue;
-                n += cap;
+            if (dayType() == 0){
+                foreach pref, cap in freeKillCap {
+                    if (freeKillGate contains pref && !freeKillGate[pref])
+                        continue;
+                    n += cap;
+                }
+                if (have_skill($skill[just the facts]))
+                    n += 15; // habitat recall + be gregarious, full-day guess
+                if (have_item($item[combat lover's locket]))
+                    n += 3;
+                n += have_effect($effect[shadow affinity]) + 15;
+                n += 27; // gregarious
+                if (have_item($item[Everfull Dart Holster]))
+                    n += 1;
+                if (have_item($item[jurassic parka]))
+                    n += 1;
+                n += 5;  // trick-or-treat kid
+                if (can_adventure($location[A Mob of Zeppelin Protesters]))
+                    n += 5; // red zeppelin (glark cable)
+                n += 2;  // tied-up flaming monstera / leaviathan (mall-price gated)
+                n += 2;  // august cat day skills
+                n += 1;  // paranormal ghost (rough -- can recur through the day)
+                n += 1;  // eldritch tentacles
+                if (have_item($item[envyfish egg]))
+                    n += 1;
+                if (have_item($item[shaking 4-D camera]))
+                    n += 1;
+                n += item_amount($item[mimic egg]); // dayType() == 1 only
             }
-            if (have_skill($skill[just the facts]))
-                n += 15; // habitat recall + be gregarious, full-day guess
-            if (have_item($item[combat lover's locket]))
-                n += 3;
-            n += have_effect($effect[shadow affinity]) + 15;
-            n += 27; // gregarious
-            if (have_item($item[Everfull Dart Holster]))
-                n += 1;
-            if (have_item($item[jurassic parka]))
-                n += 1;
-            n += 5;  // trick-or-treat kid
-            if (can_adventure($location[A Mob of Zeppelin Protesters]))
-                n += 5; // red zeppelin (glark cable)
-            n += 2;  // tied-up flaming monstera / leaviathan (mall-price gated)
-            n += 2;  // august cat day skills
-            n += 1;  // paranormal ghost (rough -- can recur through the day)
-            n += 1;  // eldritch tentacles
-            if (have_item($item[envyfish egg]))
-                n += 1;
-            if (have_item($item[shaking 4-D camera]))
-                n += 1;
-            n += item_amount($item[mimic egg]); // dayType() == 1 only
         case "currentLeg":
             foreach pref, cap in freeKillCap {
                 if (freeKillGate contains pref && !freeKillGate[pref])
@@ -412,6 +412,8 @@ int freeKillCount(string leg){
                 n += 1;
             if (dayType() == 1)
                 n += item_amount($item[mimic egg]);
+            if (get_property("mimicBDay") == "true")
+                n += available_amount($item[handheld allied radio]);
     }
     return n;
 }
@@ -420,7 +422,7 @@ int freeKillCount(string leg){
 
 void doSpleen(){
     foreach spl in $items[medicinal gruel, psilocyber mushroom, gleaming oyster egg,
-        Party-in-a-Can&trade;, body spradium, Crimbeau de toilette]{
+        Party-in-a-Can&trade;, body spradium, Crimbeau de toilette,The Inquisitor's unidentifiable object]{
         if (have_effect(itemEffectNotes(spl).ef) > 0)
             continue;
         if (spl == $item[body spradium] && item_amount($item[body spradium]) == 0)
@@ -551,7 +553,7 @@ void dieting(){
         if (my_inebriety() < inebriety_limit() && vintnerWineReady())
             drink($item[1950 Vampire Vintner wine]);
 	} else {
-		foreach fo in $effects[In the Depths, Sugar-Frosted Pet Guts, ratabunga\, dude!, Beefy Heart]{
+		foreach fo in $effects[In the Depths, Sugar-Frosted Pet Guts, ratabunga\, dude!, Beefy Heart,And the Winner Is...]{
 			if (my_fullness() >= fullness_limit())
 				break;
 			if (have_effect(fo) > 0)
@@ -834,7 +836,7 @@ void FKPrep(){
 		cli_execute("beach head 10");
 		cli_execute("combo 10");
 	}
-    foreach ef in $effects[familiar.enq, All Is Forgiven, loyal tea,Turkey-Friendly,Schroedinger's Anticipation]{
+    foreach ef in $effects[familiar.enq, All Is Forgiven, loyal tea,Turkey-Friendly,Schroedinger's Anticipation,thanksgot,happy salamander]{
         if (have_effect(ef) > 0)
             continue;
         if (numeric_modifier(ef,"familiar weight") * 27 * freeKillCount("both") > mall_price($item[pocket wish])){

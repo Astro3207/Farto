@@ -110,7 +110,7 @@ import mimicMacroBuilders.ash;
         return $monsters[black crayon golem, time cop,
             kid who is too old to be Trick-or-Treating,
             suburban security civilian, vandal kid, terrible mutant,
-            slime blob, government bureaucrat, Moleman, giant sandworm] contains last_monster();
+            slime blob, government bureaucrat, Moleman] contains last_monster();
     }
 
     // Fights that cost a turn (or sit in a free zone) must not lose the kill to passive damage in stasis.
