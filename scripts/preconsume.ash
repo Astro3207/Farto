@@ -10,11 +10,11 @@ void astral(){
     }
 }
 void timeArrow(){
-    if (to_int(get_property("valueOfAdventure"))*5 > mall_price($item[time's arrow]) && get_property("_timeArrowUsed") == "false"){
+    if (to_int(get_property("valueOfAdventure"))*5 > mall_price($item[time's arrow]) && get_property("_timeArrowUsed") != "true"){
         retrieve_item($item[time's arrow]);
         if (is_online("botticelli"))
-            cli_execute("csend time's arrow to torturebot");
-        else if (is_online("botticelli"))
+            cli_execute("csend time's arrow to botticelli");
+        else if (is_online("torturebot"))
             cli_execute("csend time's arrow to torturebot");
         set_property("_timeArrowUsed","true");
     }
@@ -29,7 +29,7 @@ void clanAdv(){
     }
 }
 void TNE(){
-    if (to_int(get_property("valueOfAdventure")) > mall_price($item[Twelve Night Energy]) && get_property("_twelveNightEnergyUsed") == "false"){
+    if (to_int(get_property("valueOfAdventure"))*12 > mall_price($item[Twelve Night Energy]) && get_property("_twelveNightEnergyUsed") == "false"){
         use($item[twelve night energy]);
     }
 }
@@ -168,7 +168,7 @@ void main(){
             }
             timeArrow();
             clanAdv();
-            TNE();
+    //        TNE();
             if (get_property("_milkOfMagnesiumUsed") == "false")
                 cli_execute("CONSUME ORGANS 0 0 0");
             if (isFartScauce())
