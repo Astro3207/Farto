@@ -2580,6 +2580,8 @@ void miscellaneousFams(){
         string profTarget;
         profTarget = bestWitchessPiece().to_string();
         set_property("maxOverride","familiar weight");
+        if (get_property("clubEmNextWeekMonster") == "")
+            set_property("mainOverride",", equip legendary seal clubbing club");
         set_property("offOverride", ", 1000 bonus kol con snowglobe");
         set_property("acc1Override", ", equip Mr. Cheeng's spectacles");
         set_property("acc2Override", ", equip Lucky gold ring");

@@ -639,6 +639,9 @@ string mimic_sauce_finish(boolean curveballed){
     }
     if (!curveballed && locketTortelliniCudgelReady())
         return macro + mimic_available_skill($skill[Saucegeyser]) + mimic_cudgel_finish();
+    // Club 'Em ends the fight and sends the foe to next week; Saucegeyser covers it when unavailable.
+    macro += mimic_if("hasskill " + to_int($skill[Club 'Em Into Next Week]),
+        mimic_finisher_action(mimic_skill($skill[Club 'Em Into Next Week])));
     return macro + mimic_repeat(20, mimic_skill($skill[Saucegeyser]))
         + "abort \"Kill sequence exhausted its attempts or round budget; combat left open\";";
 }
