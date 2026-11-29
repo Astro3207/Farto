@@ -136,7 +136,7 @@ void bladdering(){
     if (have_effect($effect[Apriling Band Battle Cadence]) == 0 && total_turns_played() >= get_property("nextAprilBandTurn").to_int())
         cli_execute("aprilband effect c");
     adv1($location[cobb's knob treasury]);
-    if (my_adventures() <= 1 && get_property("pantsgivingCount").to_int() <= 450 && get_property("_twelveNightEnergyUsed") == "false" && mall_price($item[Twelve Night Energy]) < 200000)
+    if (my_adventures() <= 1 && get_property("_pantsgivingCount").to_int() <= 450 && get_property("_twelveNightEnergyUsed") == "false" && mall_price($item[Twelve Night Energy]) < 200000)
         use($item[twelve night energy]);
 }
 
