@@ -524,7 +524,10 @@ void dieting(){
                 use($item[portable mayo clinic]);
             }
         while (my_fullness() < fullness_limit()){
-            if (get_workshed() == $item[portable mayo clinic] && my_fullness() > 3 && my_inebriety() < inebriety_limit())
+            int saveLiver;
+            if (get_property("mimicBDay") == "true")
+                saveLiver = 2;
+            if (get_workshed() == $item[portable mayo clinic] && my_fullness() > 3 && my_inebriety() < (inebriety_limit()- saveLiver))
                 use($item[mayodiol]);
             if (get_property("legendaryNoodlesStomach") == 0){
                 eat (cheapestPasta());
@@ -537,11 +540,8 @@ void dieting(){
                 use ($item[spice melange]);
             if (have_skill($skill[Sweat Out Some Booze]) && get_property("sweat").to_int() >= 25)
                 use_skill($skill[Sweat Out Some Booze]);
-            if (get_property("mimicBDay") == "true" && my_inebriety() == (inebriety_limit() - 2) && have_effect($effect[And the Winner Is...]) == 0){
-                drink($item[bottle of prize-winning rum]);
-            }
             if (get_property("mimicBDay") == "true" && my_fullness() == (fullness_limit() - 9)){
-                stomachWeight();
+                break;
             }
         }
         if (my_fullness() == fullness_limit() && get_property("_pantsgivingFullness").to_int() < 1){
@@ -777,6 +777,14 @@ void FKPrep(){
         set_property("betweenBattleScript","preadventure.ash");
 		useMayamRings();
 	}
+    if (get_property("mimicBDay") == "true" && dayType() == 1){
+        if (my_inebriety() == (inebriety_limit() - 2) && have_effect($effect[And the Winner Is...]) == 0){
+            drink($item[bottle of prize-winning rum]);
+        }
+        if (my_fullness() == (fullness_limit() - 9)){
+            stomachWeight();
+        }
+    }
     doSpleen();
     if (my_spleen_use() == 3 || my_spleen_use() == 5)
         cli_execute("synthesize greed");
