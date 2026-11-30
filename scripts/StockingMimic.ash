@@ -2443,8 +2443,6 @@ void embezzler(){
             set_property("unconditionalOverride",get_property("unconditionalOverride") +", equip legendary seal club");
             if (have_familiar($familiar[Reanimated Reanimator]))
                 set_property("famOverride","Reanimated Reanimator");
-            else if (mall_price($item[flask of embalming fluid]) < 3000 && have_familiar($familiar[comma chameleon]))
-                altFam($familiar[reanimated reanimator]);
         }
         if (have_effect($effect[Lucky!]) == 0){
             getLucky();
@@ -2762,8 +2760,11 @@ void peridotFishing(){
                 print (turns_until_forced_noncombat(loc) + " at " + loc);
                 if (loc == $location[Guano Junction] && dayType() == 1)
                     continue;
-                if (loc == $location[the black forest] && $location[the black forest].last_noncombat_turns_spent == 9)
+                if (loc == $location[the black forest] && $location[the black forest].last_noncombat_turns_spent >= 9)
                     continue;
+                else if (loc == $location[the black forest]){
+                    print ("DEBUG: " + $location[the black forest].last_noncombat_turns_spent, "red");
+                }
                 if (loc == $location[Pandamonium Slums] && available_amount($item[Hey Deze map]) == 0)
                     continue;
                 if (loc == $location[The Deep Machine Tunnels] && have_effect($effect[Inside The Snowglobe]) == 0)
