@@ -475,6 +475,34 @@ void stripAllBuffs(){
     }
 }
 
+void stomachWeight() {
+    foreach fo in $effects[In the Depths, Sugar-Frosted Pet Guts, ratabunga\, dude!, Beefy Heart,And the Winner Is...]{
+        if (my_fullness() >= fullness_limit())
+            break;
+        if (have_effect(fo) > 0)
+            continue;
+        if (effect_to_item(fo) == $item[Black and White Apron Meal Kit]){
+            if (valueOfFamPot($item[Black and White Apron Meal Kit]) < valueOfOrgan("liver"))
+                continue;
+            if (my_class() == $class[accordion thief])
+                continue;
+            retrieve_item($item[Black and White Apron Meal Kit]);
+            if (my_class() == $class[seal clubber]){
+                retrieve_item($item[cranberries]);
+                visit_url("inv_use.php?which=3&whichitem=11472");
+                visit_url("choice.php?whichchoice=1518&option=1&meal=0&ingredients0%5B%5D=672");
+            } else if (my_class() == $class[pastamancer]){
+                retrieve_item($item[philosopher's scone]);
+                visit_url("inv_use.php?which=3&whichitem=11472");
+                visit_url("choice.php?whichchoice=1518&option=1&meal=1&ingredients1%5B%5D=4956");
+            }else
+                abort();
+        } else if (valueOfFamPot(effect_to_item(fo)) > valueOfOrgan("stomach")){
+            eatsilent(1,effect_to_item(fo));
+        }
+    }
+}
+
 // Effect extenders on day 1 of ascensions, some nohookah food on day 2
 void dieting(){
 	if (dayType() == 0){
@@ -509,6 +537,12 @@ void dieting(){
                 use ($item[spice melange]);
             if (have_skill($skill[Sweat Out Some Booze]) && get_property("sweat").to_int() >= 25)
                 use_skill($skill[Sweat Out Some Booze]);
+            if (get_property("mimicBDay") == "true" && my_inebriety() == (inebriety_limit() - 2) && have_effect($effect[And the Winner Is...]) == 0){
+                drink($item[bottle of prize-winning rum]);
+            }
+            if (get_property("mimicBDay") == "true" && my_fullness() == (fullness_limit() - 9)){
+                stomachWeight();
+            }
         }
         if (my_fullness() == fullness_limit() && get_property("_pantsgivingFullness").to_int() < 1){
             put_closet($item[leprecondo]);
@@ -553,31 +587,17 @@ void dieting(){
         if (my_inebriety() < inebriety_limit() && vintnerWineReady())
             drink($item[1950 Vampire Vintner wine]);
 	} else {
-		foreach fo in $effects[In the Depths, Sugar-Frosted Pet Guts, ratabunga\, dude!, Beefy Heart,And the Winner Is...]{
-			if (my_fullness() >= fullness_limit())
-				break;
-			if (have_effect(fo) > 0)
-				continue;
-			if (effect_to_item(fo) == $item[Black and White Apron Meal Kit]){
-                if (valueOfFamPot($item[Black and White Apron Meal Kit]) < valueOfOrgan("liver"))
-                    continue;
-                if (my_class() == $class[accordion thief])
-                    continue;
-                retrieve_item($item[Black and White Apron Meal Kit]);
-                if (my_class() == $class[seal clubber]){
-                    retrieve_item($item[cranberries]);
-                    visit_url("inv_use.php?which=3&whichitem=11472");
-                    visit_url("choice.php?whichchoice=1518&option=1&meal=0&ingredients0%5B%5D=672");
-                } else if (my_class() == $class[pastamancer]){
-                    retrieve_item($item[philosopher's scone]);
-                    visit_url("inv_use.php?which=3&whichitem=11472");
-                    visit_url("choice.php?whichchoice=1518&option=1&meal=1&ingredients1%5B%5D=4956");
-                }else
-                    abort();
-			} else if (valueOfFamPot(effect_to_item(fo)) > valueOfOrgan("stomach")){
-				eatsilent(1,effect_to_item(fo));
-			}
-		}
+		stomachWeight();
+        if (get_property("mimicBDay") == "true" && have_effect($effect[thanksgetting]) == 0){
+            if (get_property("_thanksgettingFoodsEaten").to_int() == 0){
+                use($item[sweet tooth]);
+                use($item[distention pill]);
+                use($item[Cuppa Voraci tea]);
+                foreach it in $items[bread roll, candied sweet potatoes, cranberry cylinder, green bean casserole, mashed potatoes, mince pie, thanksgiving turkey, warm gravy]{
+                    eat(it);
+                }
+            }
+        }
 	}
 }
 
@@ -2210,8 +2230,8 @@ void locationBasedWeakMonsters(){
     if (have_effect($effect[coldform]) == 0)
         use($item[phial of coldness]);
     equip($slot[acc3],timeBadge());
-    if (dayType() == 0 && mall_price($item[Homeowner's loam]) < 30000){
-        float loamsToUse = ceil((30000-mall_price($item[Homeowner's loam]))/2000);
+    if (dayType() == 0 && mall_price($item[Homeowner's loam]) < 40000){
+        float loamsToUse = ceil((40000-mall_price($item[Homeowner's loam]))/1500);
         if (get_property("_loamsUsed").to_int() < loamsToUse){
             use(loamsToUse,$item[homeowner's loam]);
             set_property("_loamsUsed",get_property("_loamsUsed").to_int() + loamsToUse);
@@ -2419,6 +2439,8 @@ void embezzler(){
             set_property("unconditionalOverride",get_property("unconditionalOverride") +", equip legendary seal club");
             if (have_familiar($familiar[Reanimated Reanimator]))
                 set_property("famOverride","Reanimated Reanimator");
+            else if (mall_price($item[flask of embalming fluid]) < 3000 && have_familiar($familiar[comma chameleon]))
+                altFam($familiar[reanimated reanimator]);
         }
         if (have_effect($effect[Lucky!]) == 0){
             getLucky();

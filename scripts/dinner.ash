@@ -39,6 +39,8 @@ void certificates(){
         if (get_property("stockCertificateTurns") == turns)
             break;
     }
+    if (item_amount($item[Government per-diem]) > 0 && get_property("_governmentPerDiemUsed") == "false")
+        use($item[Government per-diem])
 }
 
 void YetiRO(){
