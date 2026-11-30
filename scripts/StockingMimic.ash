@@ -593,7 +593,7 @@ void dieting(){
                 use($item[sweet tooth]);
                 use($item[distention pill]);
                 use($item[Cuppa Voraci tea]);
-                foreach it in $items[bread roll, candied sweet potatoes, cranberry cylinder, green bean casserole, mashed potatoes, mince pie, thanksgiving turkey, warm gravy]{
+                foreach it in $items[bread roll, candied sweet potatoes, cranberry cylinder, green bean casserole, mashed potatoes, mince pie, thanksgiving turkey, warm gravy,baked stuffing]{
                     eat(it);
                 }
             }
