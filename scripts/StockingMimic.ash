@@ -476,7 +476,7 @@ void stripAllBuffs(){
 }
 
 void stomachWeight() {
-    foreach fo in $effects[In the Depths, Sugar-Frosted Pet Guts, ratabunga\, dude!, Beefy Heart,And the Winner Is...]{
+    foreach fo in $effects[In the Depths, Sugar-Frosted Pet Guts, ratabunga\, dude!, Beefy Heart]{
         if (my_fullness() >= fullness_limit())
             break;
         if (have_effect(fo) > 0)
@@ -524,10 +524,7 @@ void dieting(){
                 use($item[portable mayo clinic]);
             }
         while (my_fullness() < fullness_limit()){
-            int saveLiver;
-            if (get_property("mimicBDay") == "true")
-                saveLiver = 2;
-            if (get_workshed() == $item[portable mayo clinic] && my_fullness() > 3 && my_inebriety() < (inebriety_limit()- saveLiver))
+            if (get_workshed() == $item[portable mayo clinic] && my_fullness() > 3 && my_inebriety() < inebriety_limit())
                 use($item[mayodiol]);
             if (get_property("legendaryNoodlesStomach") == 0){
                 eat (cheapestPasta());
@@ -597,6 +594,8 @@ void dieting(){
                     eat(it);
                 }
             }
+            if (have_effect($effect[And the Winner is...]) == 0)
+                drink($item[bottle of prize-winning rum]);
         }
 	}
 }
@@ -778,9 +777,6 @@ void FKPrep(){
 		useMayamRings();
 	}
     if (get_property("mimicBDay") == "true" && dayType() == 1){
-        if (my_inebriety() == (inebriety_limit() - 2) && have_effect($effect[And the Winner Is...]) == 0){
-            drink($item[bottle of prize-winning rum]);
-        }
         if (my_fullness() == (fullness_limit() - 9)){
             stomachWeight();
         }
