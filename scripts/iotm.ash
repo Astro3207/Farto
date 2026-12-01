@@ -1784,7 +1784,7 @@
     boolean free_Kill(){
         if (my_inebriety() > inebriety_limit())
             return false;
-        if (have_effect($effect[everything looks red]) == 0 && ((bullseyeReady() + get_property("_dartsLeft").to_int()) >= 3 && dayType() == 1 ) || (my_adventures() > bullseyeCooldown() && dayType() == 0))
+        if (have_effect($effect[everything looks red]) == 0 && (((bullseyeReady() + get_property("_dartsLeft").to_int()) >= 3 && dayType() == 1 ) || (my_adventures() > bullseyeCooldown() && dayType() == 0)))
             return true;
         if (have_effect($effect[everything looks yellow]) == 0 && (my_adventures() > 100 || dayType() == 1))
             return true;
