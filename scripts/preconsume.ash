@@ -94,6 +94,8 @@ void savedResources(){
     set_property("spiceMelangeUsed","true");
     set_property("_aug16Cast", "true");
     set_property("_mimeArmyShotglassUsed","true");
+    set_property("_sobrieTeaUsed","true");
+    set_property("_syntheticDogHairPillUsed","true");
     set_property("_sweatOutSomeBoozeUsed","3");
 }
 
@@ -121,8 +123,8 @@ record dailyUse {
 
 dailyUse [int] organExpanders = {
     0: new dailyUse("_borrowedTimeUsed",         $item[borrowed time],           false, false),
-    1: new dailyUse("_syntheticDogHairPillUsed", $item[synthetic dog hair pill], true,  false),
-    2: new dailyUse("_distentionPillUsed",       $item[distention pill],         true,  true),
+    1: new dailyUse("_syntheticDogHairPillUsed", $item[synthetic dog hair pill], true,  true),
+    2: new dailyUse("_distentionPillUsed",       $item[distention pill],         true,  false),
     3: new dailyUse("_sweetToothUsed",           $item[sweet tooth],             false, false),
     4: new dailyUse("_voraciTeaUsed",            $item[Cuppa Voraci tea],        false, false),
     5: new dailyUse("_sobrieTeaUsed",            $item[Cuppa Sobrie tea],        false, true)
@@ -149,7 +151,6 @@ void main(){
         partialConsume(0,2,0);
     } else {
         try {
-            savedResources();
             foreach i, u in organExpanders {
                 if (get_property(u.pref) != "false")
                     continue;
@@ -159,20 +160,20 @@ void main(){
                     continue;
                 use(u.it);
             }
+            savedResources();
             dropOrganBuffs();
             if (isFartScauce()){
                 if (get_property("bladderMax") == "true")
-                    set_property("valueOfAdventure","20000");
+                    set_property("valueOfAdventure","16000");
                 else
                     set_property("valueOfAdventure","5400");
             }
             timeArrow();
             clanAdv();
     //        TNE();
-            if (get_property("_milkOfMagnesiumUsed") == "false")
-                cli_execute("CONSUME ORGANS 0 0 0");
+            cli_execute("CONSUME ORGANS 0 0 0");
             if (isFartScauce())
-            set_property("valueOfAdventure","9600");
+                set_property("valueOfAdventure","9600");
         } finally
             unsaveResources();
     }
