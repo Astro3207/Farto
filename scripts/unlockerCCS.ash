@@ -1254,10 +1254,11 @@ void mimic_shadow_guy_setup(){
         if (redButtonsCableFight()) return true;
         if (mimic_weakling_combat()) return true;
         if (!mimic_weakling_stasis()){
-        while (current_round() > 0 && current_round() < 30 && (last_monster() == $monster[X-32-F Combat Training Snowman] || monster_hp() > 9)){
-            if (have_equipped($item[april shower thoughts shield]))
+        while (current_round() > 0 && current_round() < 30 && (last_monster() == $monster[X-32-F Combat Training Snowman] || monster_hp() > 10)){
+            if (have_equipped($item[april shower thoughts shield])){
                 use_skill($skill[shieldbutt]);
-            else {
+                print(monster_hp(),"blue");
+            } else {
                 throw_item($item[facsimile dictionary]);
                 if (current_round() > 10)
                     break;
@@ -1300,7 +1301,7 @@ void mimic_shadow_guy_setup(){
             mimic_phase(pad + mimic_if(mimic_before(28), mimic_skill($skill[Saucegeyser])));
         }
         if (current_round() == 0 || mimic_weakling_finish()) return true;
-        while (current_round() > 0 && current_round() < 28 && (last_monster() == $monster[X-32-F Combat Training Snowman] || monster_hp() > 9)){
+        while (current_round() > 0 && current_round() < 28 && (last_monster() == $monster[X-32-F Combat Training Snowman] || monster_hp() > 10)){
             if (have_equipped($item[april shower thoughts shield]))
                 use_skill($skill[shieldbutt]);
             else
@@ -1355,6 +1356,15 @@ void mimic_shadow_guy_setup(){
             if (to_int(get_property("_mildEvilPerpetrated")) < 3) use_skill($skill[perpetrate mild evil]);
             if (to_int(get_property("_batWingsSwoopUsed")) < 11)  use_skill($skill[swoop like a bat]);
         }
+        if (!mimic_stasis_batched && last_monster() == $monster[Vivian Vibrian Vumian Varr] && get_property("subscript") == "prebaseball"){
+            if (!contains_text(get_property("trackedMonsters"),"Vivian Vibrian Vumian Varr:McHugeLarge Slash")){
+                if (!contains_text(get_property("trackedMonsters"),"Vivian Vibrian Vumian Varr:Transcendent Olfaction"))
+                    use_skill($skill[transcendent olfaction]);
+                use_skill($skill[Gallapagosian Mating Call]);
+                if (have_equipped($item[McHugeLarge left pole]))
+                    use_skill($skill[McHugeLarge Slash]);
+            }
+        }
         // Moister oyster: dictionary stasis only until it drops below 600 HP, then the brick below.
         boolean oysterDone = false;
         if (!mimic_stasis_batched && last_monster() == $monster[moister oyster]){
@@ -1373,7 +1383,7 @@ void mimic_shadow_guy_setup(){
         if (!mimic_stasis_batched && !oysterDone){
             if (mimic_regular_combat()) return true;
             if (!mimic_remaining_stasis()){
-                while (current_round() > 0 && current_round() < 30 && monster_hp() > 9 && have_equipped($item[april shower thoughts shield])){
+                while (current_round() > 0 && current_round() < 30 && monster_hp() > 10 && have_equipped($item[april shower thoughts shield])){
                     use_skill($skill[shieldbutt]);
                     heal(100);
                 }
@@ -1430,13 +1440,6 @@ void mimic_shadow_guy_setup(){
             sauce(4);
         if (glacierFight()){
             if (last_monster() == $monster[Vivian Vibrian Vumian Varr] && get_property("subscript") == "prebaseball"){
-                if (!contains_text(get_property("trackedMonsters"),"Vivian Vibrian Vumian Varr:McHugeLarge Slash")){
-                    if (!contains_text(get_property("trackedMonsters"),"Vivian Vibrian Vumian Varr:Transcendent Olfaction"))
-                        use_skill($skill[transcendent olfaction]);
-                    use_skill($skill[Gallapagosian Mating Call]);
-                    if (have_equipped($item[McHugeLarge left pole]))
-                        use_skill($skill[McHugeLarge Slash]);
-                }
                 if (current_round() > 0 && item_amount($item[shadow brick]) > 0){
                     int bricks = get_property("_shadowBricksUsed").to_int();
                     throw_item($item[shadow brick]);

@@ -103,6 +103,8 @@ void unsaveResources(){
 }
 
 void eatSausage(){
+    if (dayType() == 0)
+        abort("do extras for sausage");
     while (get_property("_sausagesEaten").to_int() < 23){
         if (!eat(1,$item[magical sausage]))
             break;
