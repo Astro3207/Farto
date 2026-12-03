@@ -2013,6 +2013,28 @@ void neverendingParty(){
     }
 }
 
+void shadowRealmPP(){
+    if (get_property("_mildEvilPerpetrated").to_int() < 3 && have_effect($effect[shadow affinity]) > 0){
+        step("phase: PP Shadow Realm");
+        while(get_property("_mildEvilPerpetrated").to_int() < 3){
+            set_property("subscript","shadowRealmPP");
+            if (get_property("questRufus") == "unstarted")
+                use($item[closed-circuit pay phone]);
+            mimicPrep();
+            set_property("backOverride",", equip bat wings");
+            set_property("acc3Override",", equip Flash Liquidizer Ultra Dousing Accessory");
+            set_property("mainOverride",", equip monodent of the sea");
+            retrieve_item($item[waffle]);
+            int before = get_property("_mildEvilPerpetrated").to_int();
+            adv1($location[Shadow Rift (The Misspelled Cemetary)]);
+            if (get_property("_mildEvilPerpetrated").to_int() <= before)
+                abort("shadowRealmPP: Mild Evil didn't land; stopping.");
+        }
+        clearOverrides();
+        set_property("subscript","");
+=    }
+}
+
 void luckyD1(){
     if (have_effect($effect[One Coin In a Fountain]) == 0){
         if (familiar_weight($familiar[comma chameleon]) >= 7 || familiar_weight($familiar[grey goose]) >= 7){
@@ -3051,6 +3073,7 @@ void locationBasedAdventuring(){
             cyberzone();
         }
     }
+    shadowRealmPP();
     luckyD1();
     step ("phase: rose garden");
     roseGarden();

@@ -1350,11 +1350,16 @@ void mimic_shadow_guy_setup(){
         if ((mimic_active_familiar() != $familiar[stocking mimic] && my_familiar() != $familiar[stocking mimic]) || get_property("script") != "FreeKill")
             return false;
         if (!mimic_stasis_batched && my_location().zone == "Shadow Rift" && last_monster().boss == false){
+            if (have_equipped($item[Flash Liquidizer Ultra Dousing Accessory]) && last_monster() == $monster[shadow guy])
+                throw_item($item[waffle]);
             while (to_int(get_property("_douseFoeUses")) < 3 && get_property("_douseFoeSuccess") == "false"
                 && current_round() > 0 && current_round() < 25 && have_equipped($item[Flash Liquidizer Ultra Dousing Accessory]))
                 use_skill($skill[douse foe]);
+                
             if (to_int(get_property("_mildEvilPerpetrated")) < 3) use_skill($skill[perpetrate mild evil]);
             if (to_int(get_property("_batWingsSwoopUsed")) < 11)  use_skill($skill[swoop like a bat]);
+            if (have_equipped($item[Flash Liquidizer Ultra Dousing Accessory]))
+                use_skill($skill[Sea *dent: Talk to Some Fish]);
         }
         if (!mimic_stasis_batched && last_monster() == $monster[Vivian Vibrian Vumian Varr] && get_property("subscript") == "prebaseball"){
             if (!contains_text(get_property("trackedMonsters"),"Vivian Vibrian Vumian Varr:McHugeLarge Slash")){
