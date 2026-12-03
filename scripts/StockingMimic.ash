@@ -2032,7 +2032,7 @@ void shadowRealmPP(){
         }
         clearOverrides();
         set_property("subscript","");
-=    }
+    }
 }
 
 void luckyD1(){
