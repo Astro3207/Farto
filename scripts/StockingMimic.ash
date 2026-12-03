@@ -2761,7 +2761,7 @@ void peridotFishing(){
                 print (turns_until_forced_noncombat(loc) + " at " + loc);
                 if (loc == $location[Guano Junction] && dayType() == 1)
                     continue;
-                if (loc == $location[the black forest] && $location[the black forest].last_noncombat_turns_spent >= 9 || $location[the black forest].last_noncombat_turns_spent == 5)
+                if (loc == $location[the black forest] && ($location[the black forest].last_noncombat_turns_spent >= 9 || $location[the black forest].last_noncombat_turns_spent == 5))
                     continue;
                 else if (loc == $location[the black forest]){
                     print ("DEBUG: " + $location[the black forest].last_noncombat_turns_spent, "red");
