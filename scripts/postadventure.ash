@@ -769,6 +769,12 @@ void sweatpants(){
     else if (to_int(get_property("_pantsgivingCount")) >= 500 && ((dayType() == 0 && my_adventures() > 100) || dayType() == 1) && get_property("sweat").to_int() >= 90){
         use_skill($skill[Make Sweat-Ade]);
     }
+    if (my_inebriety() > 1){
+        if (get_property("_sobrieTeaUsed") != "true"){
+            use($item[cuppa sobrie tea]);
+        } else if (get_property("_syntheticDogHairPillUsed") != "true")
+            use($item[synthetic dog hair pill]);
+    }
 }
 
 boolean setupVykea(){
@@ -893,7 +899,7 @@ void postAdvCore(){
     if (have_effect($effect[majorly poisoned]) > 0)
         cli_execute("uneffect majorly poisoned");
     if (get_property("_seadentWaveUsed") == "false"){
-        if (dayType() == 0 && my_location() == $location[Cobb's Knob Treasury] && get_property("bladderMax") == "true"){
+        if (dayType() == 0 && my_location() == $location[Cobb's Knob Treasury] && get_property("bladderMax") == "true" && get_property("lastAdventure") == "Cobb's Knob Treasury"){
             use_skill($skill[Sea *dent: Summon a Wave]);
         } else if (dayType() == 0 && contains_text(get_property("lastEncounter"),"gingerbread")){
             use_skill($skill[Sea *dent: Summon a Wave]);
