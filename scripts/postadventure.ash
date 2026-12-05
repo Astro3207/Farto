@@ -274,6 +274,7 @@ void azazelUnicornQuest(){
         }
     }
     if (backstageCount(1) > 1 && backstageCount(2) > 1 && item_amount($item[observational glasses]) > 0){
+        abort("add crimbo prep");
         cli_execute("equip acc3 observational glasses; acquire 5 bus pass; acquire 5 imp air");
         visit_url("pandamonium.php?action=moan");
         visit_url("pandamonium.php?action=moan");

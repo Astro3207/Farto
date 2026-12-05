@@ -725,14 +725,18 @@ void FKPrep(){
 		dieting();
 	}
     if (get_property("_workshedItemUsed") == "false" && get_workshed() == $item[portable mayo clinic]) {
-        use($item[model train set]);
+        if (have_item($item[Hell's Bell Choir]))
+            use($item[Hell's Bell Choir]);
+        else
+            use($item[model train set]);
         stashreturn($item[portable mayo clinic]);
+
     }
     if (isFartScauce()){
         retrieve_item(25, $item[bag of many confections]);
         retrieve_item(25, $item[stomp box]);
     }
-	set_property("script", "FreeKill");
+	set_property("script","FreeKill");
     retrieve_item($item[burning paper crane]);
     step("phase: 9 special buffs");
     if (item_amount($item[Bag o' Tricks]) == 0)
@@ -1863,6 +1867,9 @@ location walkieGhost(){
 string pickWeakling(boolean checkHP){
     if (!checkHP)
         set_property("offOverride","");
+    if (to_int(get_property("_vibratingDemonsDefeated")) < 7 && isFartScauce()
+        && (!checkHP || safeToFK($monster[vibrating demon])))
+        return "vibrating demon";
     if (to_int(get_property("_aprilBandTomUses")) < 3
         && available_amount($item[Apriling band quad tom]) > 0
         && (!checkHP || safeToFK($monster[giant sandworm])))
@@ -2110,7 +2117,10 @@ void weakMonsters(){
             set_property("FKRunEligible","true");
             step("phase: weakMonsters traveling hobo");
             mimicPrep(",-equip mobius");
+            if (isFartScauce())
+                hellsbellsDemon($location[An Unusually Quiet Barroom Brawl], $monster[traveling hobo], $monster[Attentive demon]);
             adv1($location[An Unusually Quiet Barroom Brawl]);
+            cli_execute("/hellsbells 0000000");
             set_property("FKRunEligible","false");
         } else if (pick == "shorts"){
             step("phase: weakMonsters cargo shorts (haxx0r)");
@@ -2166,6 +2176,12 @@ void weakMonsters(){
             // Out of quad toms -- stop other _aprilBandTomUses < 3 guards retrying.
             if (available_amount($item[Apriling band quad tom]) == 0)
                 set_property("_aprilBandTomUses","3");
+        } else if (pick == "vibrating demon"){
+            step("phase: vibrating demon");
+            if (isFartScauce())
+                hellsbellsDemon($location[The Dive Bar], $monster[mer-kin tippler], $monster[Vibrating demon]);
+            adv1($location[The Dive Bar]);
+            cli_execute("/hellsbells 0000000");
         } else if (pick == "saber"){
             step("phase: weakMonsters Glacier of Jerks (saber)");
             finishSaber();
@@ -2618,7 +2634,10 @@ void miscellaneousFams(){
             altFam($familiar[machine elf]);
             set_property("subscript","NonSMFK");
             set_property("maxOverride","item drop");
+            if (isFartScauce())
+                hellsbellsDemon($location[The Deep Machine Tunnels], $monster[Perceiver of Sensations], $monster[Attentive demon]);
             adv1($location[The Deep Machine Tunnels]);
+            cli_execute("/hellsbells 0000000");
         }
         set_property("subscript","");
         set_property("maxOverride","familiar weight");
@@ -3096,11 +3115,11 @@ void dinnerLiverSpleen(){
     equip($slot[acc2],$item[devilbone rosary]);
     if (my_inebriety() <= inebriety_limit()){
         if (my_inebriety() == inebriety_limit()-3 && !drinkCupOf13s())
-            drink($item[friendly turkey]);
+            drinksilent($item[friendly turkey]);
         if (my_inebriety() == inebriety_limit()-2)
-            drink($item[jack-o-lantern beer]);
+            drinksilent($item[jack-o-lantern beer]);
         if (my_inebriety() == inebriety_limit())
-            drink($item[vintage smart drink]);
+            drinksilent($item[vintage smart drink]);
     }
     if (my_spleen_use() < spleen_limit()){
         int toChew = floor((spleen_limit()-my_spleen_use())/2);

@@ -226,6 +226,169 @@
         return get_property("dayType").to_int();
     }
 
+    // MD5 ─────────────────────────────────────────────────────────────────
+
+    // Pure-ASH MD5: md5("text") returns the 32-char lowercase hex digest of the text's UTF-8 bytes.
+    // ASH ints are 64-bit signed, so every 32-bit value is kept in [0, 2^32) by masking with M32.
+
+    int M32 = 4294967295; // 0xFFFFFFFF
+
+    // Per-step constants: floor(abs(sin(i + 1)) * 2^32).
+    int[] MD5_K = {
+        3614090360, 3905402710, 606105819, 3250441966,
+        4118548399, 1200080426, 2821735955, 4249261313,
+        1770035416, 2336552879, 4294925233, 2304563134,
+        1804603682, 4254626195, 2792965006, 1236535329,
+        4129170786, 3225465664, 643717713, 3921069994,
+        3593408605, 38016083, 3634488961, 3889429448,
+        568446438, 3275163606, 4107603335, 1163531501,
+        2850285829, 4243563512, 1735328473, 2368359562,
+        4294588738, 2272392833, 1839030562, 4259657740,
+        2763975236, 1272893353, 4139469664, 3200236656,
+        681279174, 3936430074, 3572445317, 76029189,
+        3654602809, 3873151461, 530742520, 3299628645,
+        4096336452, 1126891415, 2878612391, 4237533241,
+        1700485571, 2399980690, 4293915773, 2240044497,
+        1873313359, 4264355552, 2734768916, 1309151649,
+        4149444226, 3174756917, 718787259, 3951481745
+    };
+
+    // Rotation amounts: four per round, repeated across that round's 16 steps.
+    int[] MD5_S = {7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21};
+
+    string HEX_DIGITS = "0123456789abcdef";
+
+    // Rotate a 32-bit value left by c bits.
+    int rotl32(int x, int c){
+        return ((x << c) | (x >>> (32 - c))) & M32;
+    }
+
+    // Value of one hex digit (either case).
+    int hexValue(string c){
+        return index_of(HEX_DIGITS, to_lower_case(c));
+    }
+
+    // Byte value of a character that url_encode leaves as-is: [A-Za-z0-9.-*_~].
+    int literalByte(string c){
+        string digits = "0123456789";
+        string upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        string lower = "abcdefghijklmnopqrstuvwxyz";
+        if (index_of(digits, c) >= 0) return 48 + index_of(digits, c);
+        if (index_of(upper, c) >= 0) return 65 + index_of(upper, c);
+        if (index_of(lower, c) >= 0) return 97 + index_of(lower, c);
+        switch (c){
+            case ".": return 46;
+            case "-": return 45;
+            case "*": return 42;
+            case "_": return 95;
+            case "~": return 126;
+        }
+        abort("md5: unexpected character from url_encode: " + c);
+        return 0;
+    }
+
+    // UTF-8 bytes of s. ASH has no char-code function, so this reads them back out of
+    // url_encode: "%XX" is one byte, "+" is a space, anything else is a literal ASCII char.
+    int[int] utf8Bytes(string s){
+        int[int] bytes;
+        string enc = url_encode(s);
+        int i = 0;
+        while (i < length(enc)){
+            string c = char_at(enc, i);
+            if (c == "%"){
+                bytes[count(bytes)] = hexValue(char_at(enc, i + 1)) * 16 + hexValue(char_at(enc, i + 2));
+                i += 3;
+            } else {
+                bytes[count(bytes)] = (c == "+") ? 32 : literalByte(c);
+                i += 1;
+            }
+        }
+        return bytes;
+    }
+
+    // One 32-bit word as 8 hex chars, low byte first (MD5's digest byte order).
+    string wordToHexLE(int w){
+        buffer out;
+        int b = 0;
+        while (b < 4){
+            int v = (w >>> (8 * b)) & 255;
+            out.append(char_at(HEX_DIGITS, v / 16));
+            out.append(char_at(HEX_DIGITS, v % 16));
+            b += 1;
+        }
+        return out.to_string();
+    }
+
+    // MD5 of the UTF-8 bytes of s, as 32 lowercase hex chars.
+    string md5(string s){
+        int[int] msg = utf8Bytes(s);
+        int bitLen = count(msg) * 8;
+
+        // Padding: a 0x80 byte, zeros up to 56 mod 64, then the bit length as 8 little-endian bytes.
+        msg[count(msg)] = 128;
+        while (count(msg) % 64 != 56)
+            msg[count(msg)] = 0;
+        int k = 0;
+        while (k < 8){
+            msg[count(msg)] = (bitLen >>> (8 * k)) & 255;
+            k += 1;
+        }
+
+        int a0 = 1732584193;  // 0x67452301
+        int b0 = 4023233417;  // 0xefcdab89
+        int c0 = 2562383102;  // 0x98badcfe
+        int d0 = 271733878;   // 0x10325476
+
+        int chunk = 0;
+        while (chunk < count(msg)){
+            // Sixteen little-endian 32-bit words for this 64-byte chunk.
+            int[int] m;
+            int w = 0;
+            while (w < 16){
+                int p = chunk + w * 4;
+                m[w] = msg[p] | (msg[p + 1] << 8) | (msg[p + 2] << 16) | (msg[p + 3] << 24);
+                w += 1;
+            }
+
+            int a = a0;
+            int b = b0;
+            int c = c0;
+            int d = d0;
+            int i = 0;
+            while (i < 64){
+                int f;
+                int g;
+                if (i < 16){
+                    f = (b & c) | (~b & M32 & d);
+                    g = i;
+                } else if (i < 32){
+                    f = (d & b) | (~d & M32 & c);
+                    g = (5 * i + 1) % 16;
+                } else if (i < 48){
+                    f = b ^ c ^ d;
+                    g = (3 * i + 5) % 16;
+                } else {
+                    f = c ^ (b | (~d & M32));
+                    g = (7 * i) % 16;
+                }
+                f = (f + a + MD5_K[i] + m[g]) & M32;
+                a = d;
+                d = c;
+                c = b;
+                b = (b + rotl32(f, MD5_S[(i / 16) * 4 + i % 4])) & M32;
+                i += 1;
+            }
+
+            a0 = (a0 + a) & M32;
+            b0 = (b0 + b) & M32;
+            c0 = (c0 + c) & M32;
+            d0 = (d0 + d) & M32;
+            chunk += 64;
+        }
+
+        return wordToHexLE(a0) + wordToHexLE(b0) + wordToHexLE(c0) + wordToHexLE(d0);
+    }
+
 // ─── 3. BUFFING ──────────────────────────────────────────────────────────────
 
     boolean [location] periledLocations() {
@@ -1703,6 +1866,53 @@
         if (count >= 50)  return 2;
         if (count >= 5)   return 1;
         return -1;
+    }
+
+    string [monster] lastThreeBells = {
+        $monster[Knife-faced demon]:"001",
+        $monster[Vibrating demon]:"010",
+        $monster[Collector demon]:"011",
+        $monster[Boozehound demon]:"100",
+        $monster[Abdominous demon]:"101",
+        $monster[Overdressed demon]:"110",
+        $monster[Attentive demon]:"111"
+    };
+
+    string[] firstFourBells = {"0000", "0001", "0010", "0011", "0100", "0101", "0110", "0111",
+                               "1000", "1001", "1010", "1011", "1100", "1101", "1110", "1111"};
+
+    // One monster and its hellsbells hash, so the pairs can be sorted by hash.
+    record md5Pair {
+        monster mon;
+        string hash;
+    };
+
+    // Rings the Hell's Bell Choir: first four bells are target's position among loc's monsters
+    // sorted by hellsbells hash, last three are demon's code. Aborts if no code can be built or the ring fails.
+    void hellsbellsDemon(location loc, monster target, monster demon){
+        if (!(lastThreeBells contains demon))
+            abort("hellsbellsDemon: " + demon + " has no bell code.");
+        float[monster] rates = appearance_rates(loc);
+        md5Pair[int] md5assignment;
+        foreach mon, rate in rates {
+            if (mon == $monster[none] || rate <= 0)
+                continue;
+            md5assignment[count(md5assignment)] = new md5Pair(mon, md5("hellsbells:" + to_int(loc) + ":" + to_int(mon)));
+        }
+        sort md5assignment by value.hash;
+        string bells = "";
+        foreach num, p in md5assignment {
+            if (p.mon == target){
+                if (num >= count(firstFourBells))
+                    abort("hellsbellsDemon: " + target + " sorts to position " + num + " at " + loc + ", past the 16 the first four bells can encode.");
+                bells = firstFourBells[num] + lastThreeBells[demon];
+                break;
+            }
+        }
+        if (bells == "")
+            abort("hellsbellsDemon: " + target + " isn't among the monsters that can appear at " + loc + ".");
+        if (!cli_execute("/hellsbells " + bells))
+            abort("hellsbellsDemon: /hellsbells " + bells + " failed.");
     }
 
 // ─── 9. ADVENTURING-STATE CHECKS ─────────────────────────────────────────────

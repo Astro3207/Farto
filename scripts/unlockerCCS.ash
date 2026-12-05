@@ -107,6 +107,9 @@ import mimicMacroBuilders.ash;
             return true;
         if (free_location())
             return true;
+        // The first 7 vibrating demons a day are free; the counter ticks after the fight.
+        if (last_monster() == $monster[vibrating demon] && get_property("_vibratingDemonsDefeated").to_int() < 7)
+            return true;
         return $monsters[black crayon golem, time cop,
             kid who is too old to be Trick-or-Treating,
             suburban security civilian, vandal kid, terrible mutant,
