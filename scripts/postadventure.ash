@@ -28,7 +28,8 @@ monster targetS(){
         return $monster[grizzled survivor];
     int [monster] dropValue = {
         $monster[Sloppy Seconds Burger] : mall_price($item[Meat-inflating powder]) * 20,
-        $monster[Red butler] : mall_price($item[glark cable]) * 30 + mall_price($item[red box]) * 15
+        $monster[Red butler] : mall_price($item[glark cable]) * 30 + mall_price($item[red box]) * 15,
+        $monster[vibrating demon] : mall_price($item[black sunglasses case]) * 0.1
     };
     int highValue = 0;
     monster highMonster = $monster[Sloppy Seconds Burger];
