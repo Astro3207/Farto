@@ -5,7 +5,6 @@ import preadventure.ash;
 
 string highStat = "";
 string lowStat = "";
-boolean timeFam = false;
 int [string] chibiStats;
 int radiosToUse;
 int radiosToLeave;
@@ -732,7 +731,7 @@ void FKPrep(){
         stashreturn($item[portable mayo clinic]);
 
     }
-    if (isFartScauce()){
+    if (get_workshed( ) == $item[Hell's Bell Choir]){
         retrieve_item(25, $item[bag of many confections]);
         retrieve_item(25, $item[stomp box]);
     }
@@ -741,7 +740,7 @@ void FKPrep(){
     step("phase: 9 special buffs");
     if (item_amount($item[Bag o' Tricks]) == 0)
         stashgrab($item[Bag o' Tricks]);
-    foreach ef in $effects[Robot Friends,Synthesis: Greed,Red in Tooth,She Ate Too Much Candy,Always be Collecting,Sinuses For Miles,Loded,Healthy Green Glow,Shortly Stacked,Shortly Wired,steely-eyed squint,Human-Fish Hybrid,green Tongue,Human-Machine Hybrid,Warm Shoulders]{
+    foreach ef in $effects[Robot Friends,Synthesis: Greed,Red in Tooth,Black Day,She Ate Too Much Candy,Always be Collecting,Sinuses For Miles,Loded,Healthy Green Glow,Shortly Stacked,Shortly Wired,steely-eyed squint,Human-Fish Hybrid,green Tongue,Human-Machine Hybrid,Warm Shoulders]{
         if (to_skill(ef) != $skill[none] && !have_skill(to_skill(ef)))
             continue;
         if (ef == $effect[Red in Tooth] && get_property("mimicBDay") != "true")
@@ -789,8 +788,6 @@ void FKPrep(){
     doSpleen();
     if (my_spleen_use() == 3 || my_spleen_use() == 5)
         cli_execute("synthesize greed");
-    if (get_property("beGregariousCharges").to_int() == 0)
-        chew (1,$item[Extrovermectin&trade;]);
     if (item_amount($item[Bastille Battalion control rig]) > 0)
         cli_execute("bastille muscle gesture");
     if ($ints[7452,7454,7455,7456,7458,7462,7463,7464,7465,7466,7468,7471,7472,7474,7475,7476,7477,7478,7479,7480,7481,7482] contains augToday().to_int())
@@ -903,6 +900,7 @@ void FKPrep(){
 
 void mimicPrep(string extraMax){
     altFam($familiar[stocking mimic]);
+    set_property("famEquipOverride","");
     set_property("maxOverride","familiar weight" + extraMax);
     if (baseballPlayers() < 9)
         set_property("acc2Override",", equip eternity codpiece");
@@ -1558,8 +1556,16 @@ void pearloP2(){
     foreach str in $strings[deepests,reef]{
         if ((have_effect($effect[driving waterproofly]) + have_effect($effect[Pneumatic]) + have_effect($effect[Pumped Stomach])) == 0)
             set_property("backOverride", ", equip Elf Guard SCUBA tank");
-        altFam($familiar[stocking mimic]);
-        if (get_property(pearls[str].donePref) == "false" || str == "reef"){
+        if (crystalLocation(copyTarget) != $location[none]){
+            adv1(crystalLocation(copyTarget));
+            break;
+        } else if (get_property(pearls[str].donePref) == "false" || str == "reef"){
+            if (get_property("famEquipOverride") == ", equip miniature crystal ball"
+                && crystalMonster(pearls[str].loc) != $monster[none]){
+                string other = (str == "deepests") ? "reef" : "deepests";
+                if (crystalMonster(pearls[other].loc) == $monster[none])
+                    str = other;
+            }
             resCheck(str);
             adv1(pearls[str].loc);
             break;
@@ -1642,12 +1648,23 @@ void habitatRecall(){
             cli_execute("reminisce " + copyTarget);
             main@postadventure();
         }
-        while (to_int(get_property("_monsterHabitatsFightsLeft")) > 0 || get_property("beGregariousFightsLeft").to_int() > 0){
+        while (to_int(get_property("_monsterHabitatsFightsLeft")) > 0 || get_property("beGregariousFightsLeft").to_int() > 0 || crystalLocation(copyTarget) != $location[none]){
             mimicPrep();
+            set_property("famEquipOverride","");
+            if (((get_property("_monsterHabitatsFightsLeft").to_int() == 1 || get_property("beGregariousFightsLeft").to_int() == 1) && crystalMonster(my_location()) == $monster[none]) || crystalLocation(copyTarget) != $location[none]){
+                if (!have_familiar($familiar[stocking mimic])){
+                    use_familiar($familiar[cocoabo]);
+                    set_property("famOverride","cocoabo");
+                }
+                set_property("famEquipOverride",", equip miniature crystal ball");
+            } else
+                set_property("famEquipOverride","");
             if (get_auto_attack() == 0)
                 aa("facsimile");
             pearloP2();
             if (item_amount($item[Spooky Putty monster]) > 0){
+                mimicPrep();
+                set_property("famEquipOverride","");
                 main@preadventure();
                 use($item[Spooky Putty monster]);
                 main@postadventure();
@@ -1867,7 +1884,7 @@ location walkieGhost(){
 string pickWeakling(boolean checkHP){
     if (!checkHP)
         set_property("offOverride","");
-    if (to_int(get_property("_vibratingDemonsDefeated")) < 7 && isFartScauce()
+    if (to_int(get_property("_vibratingDemonsDefeated")) < 7 && get_workshed( ) == $item[Hell's Bell Choir]
         && (!checkHP || safeToFK($monster[vibrating demon])))
         return "vibrating demon";
     if (to_int(get_property("_aprilBandTomUses")) < 3
@@ -2117,7 +2134,7 @@ void weakMonsters(){
             set_property("FKRunEligible","true");
             step("phase: weakMonsters traveling hobo");
             mimicPrep(",-equip mobius");
-            if (isFartScauce())
+            if (get_workshed( ) == $item[Hell's Bell Choir])
                 hellsbellsDemon($location[An Unusually Quiet Barroom Brawl], $monster[traveling hobo], $monster[Attentive demon]);
             adv1($location[An Unusually Quiet Barroom Brawl]);
             cli_execute("/hellsbells 0000000");
@@ -2178,7 +2195,7 @@ void weakMonsters(){
                 set_property("_aprilBandTomUses","3");
         } else if (pick == "vibrating demon"){
             step("phase: vibrating demon");
-            if (isFartScauce())
+            if (get_workshed( ) == $item[Hell's Bell Choir])
                 hellsbellsDemon($location[The Dive Bar], $monster[mer-kin tippler], $monster[Vibrating demon]);
             adv1($location[The Dive Bar]);
             cli_execute("/hellsbells 0000000");
@@ -2509,7 +2526,7 @@ familiar famXpTarget(){
     int mimic = mimicXpNeeded();
     int yeti = yetiXpNeeded();
     boolean eggsLayable = to_int(get_property("_backUpUses")) < 11;
-    familiar fam = (timeFam == true) ? $familiar[comma chameleon] : $familiar[mini kiwi];
+    familiar fam = $familiar[unspeakachu];
     // Day 1: the goose takes XP first until it reaches 49 experience (weight 7).
     if (dayType() == 0 && have_familiar($familiar[grey goose]) && $familiar[grey goose].experience < 49)
         fam = $familiar[grey goose];
@@ -2517,7 +2534,7 @@ familiar famXpTarget(){
         fam = $familiar[chest mimic];
     else if (yeti > 0)
         fam = $familiar[cooler yeti];
-    if (dayType() == 0 && fam == $familiar[mini kiwi]){
+    if (dayType() == 0 && fam == $familiar[unspeakachu]){
         if (mimic > -550)
             fam = $familiar[chest mimic];
         else if (yeti > -400)
@@ -2634,7 +2651,7 @@ void miscellaneousFams(){
             altFam($familiar[machine elf]);
             set_property("subscript","NonSMFK");
             set_property("maxOverride","item drop");
-            if (isFartScauce())
+            if (get_workshed( ) == $item[Hell's Bell Choir])
                 hellsbellsDemon($location[The Deep Machine Tunnels], $monster[Perceiver of Sensations], $monster[Attentive demon]);
             adv1($location[The Deep Machine Tunnels]);
             cli_execute("/hellsbells 0000000");
@@ -2925,29 +2942,25 @@ void bulkFKD2(){
     miscellaneousFams();
     step ("phase: use up hidden city");
     while (get_property("zigguratLianas") == 0 || to_int(get_property("_drunkPygmyBanishes")) < 11){
-        if (!have_familiar($familiar[Temporal Riftlet]) && have_familiar($familiar[Comma Chameleon])){
-            altFam($familiar[Temporal Riftlet]);
-            timeFam = true;
-        }
         if (!restOfHiddenCity())
             break;
     }
-    timeFam = false;
-    step("phase: bulkFK spleen (Extrovermectin)");
-    if (my_spleen_use() < spleen_limit()){
-        int toChew = floor((spleen_limit()-my_spleen_use())/2);
-        chew (toChew,$item[Extrovermectin&trade;]);
-        int mojo = 3-get_property("currentMojoFilters").to_int();
-        use(mojo,$item[mojo filter]);
-        if (get_property("coolerYetiMode") == "adventures" && mall_price($item[jar of fermented pickle juice]) < (251000 + mall_price($item[Hodgman's blanket]))){
-            cli_execute("uneffect ur-kel");
-            castATSong($skill[The Ode to Booze]);
-            drink($item[jar of fermented pickle juice]);
-            cli_execute("uneffect ode");
-            castATSong($skill[Ur-Kel's Aria of Annoyance]);
+    if (get_property("CONSUME.BASEMEAT").to_int() < 250){
+        if (my_spleen_use() < spleen_limit()){
+            int toChew = floor((spleen_limit()-my_spleen_use())/2);
+            chew (toChew,$item[Extrovermectin&trade;]);
+            int mojo = 3-get_property("currentMojoFilters").to_int();
+            use(mojo,$item[mojo filter]);
+            if (get_property("coolerYetiMode") == "adventures" && mall_price($item[jar of fermented pickle juice]) < (251000 + mall_price($item[Hodgman's blanket]))){
+                cli_execute("uneffect ur-kel");
+                castATSong($skill[The Ode to Booze]);
+                drink($item[jar of fermented pickle juice]);
+                cli_execute("uneffect ode");
+                castATSong($skill[Ur-Kel's Aria of Annoyance]);
+            }
+            toChew = floor((spleen_limit()-my_spleen_use())/2);
+            chew (toChew,$item[Extrovermectin&trade;]);
         }
-        toChew = floor((spleen_limit()-my_spleen_use())/2);
-        chew (toChew,$item[Extrovermectin&trade;]);
     }
     if (dayType() == 1 && get_property("_backUpUses").to_int() < 11 && !contains_text(get_property("banishedPhyla"),"fish"))
         banishFish();
@@ -3122,12 +3135,16 @@ void dinnerLiverSpleen(){
             drinksilent($item[vintage smart drink]);
     }
     if (my_spleen_use() < spleen_limit()){
-        int toChew = floor((spleen_limit()-my_spleen_use())/2);
-        chew (toChew,$item[Extrovermectin&trade;]);
-        int mojo = 3-get_property("currentMojoFilters").to_int();
-        use(mojo,$item[mojo filter]);
-        toChew = floor((spleen_limit()-my_spleen_use())/2);
-        chew (toChew,$item[Extrovermectin&trade;]);
+        if (get_property("CONSUME.BASEMEAT").to_int() >= 250){
+            cli_execute("synthesize " + (spleen_limit()-my_spleen_use()) +" greed");
+        } else {
+            int toChew = floor((spleen_limit()-my_spleen_use())/2);
+            chew (toChew,$item[Extrovermectin&trade;]);
+            int mojo = 3-get_property("currentMojoFilters").to_int();
+            use(mojo,$item[mojo filter]);
+            toChew = floor((spleen_limit()-my_spleen_use())/2);
+            chew (toChew,$item[Extrovermectin&trade;]);
+        }
     }
 }
 

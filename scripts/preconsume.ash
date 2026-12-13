@@ -163,10 +163,8 @@ void main(){
             savedResources();
             dropOrganBuffs();
             if (isFartScauce()){
-                if (get_property("bladderMax") == "true")
+                if (get_property("bladderMax") == "true" && stockOnSteelOrgan() == false)
                     set_property("valueOfAdventure","16000");
-                else
-                    set_property("valueOfAdventure","5400");
             }
             timeArrow();
             clanAdv();

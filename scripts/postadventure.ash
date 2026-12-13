@@ -29,7 +29,7 @@ monster targetS(){
     int [monster] dropValue = {
         $monster[Sloppy Seconds Burger] : mall_price($item[Meat-inflating powder]) * 20,
         $monster[Red butler] : mall_price($item[glark cable]) * 30 + mall_price($item[red box]) * 15,
-        $monster[vibrating demon] : mall_price($item[black sunglasses case]) * 0.1
+        $monster[vibrating demon] : mall_price($item[black sunglasses case]) * 0
     };
     int highValue = 0;
     monster highMonster = $monster[Sloppy Seconds Burger];
@@ -261,7 +261,7 @@ void azazelUnicornQuest(){
                     adv1($location[Infernal Rackets Backstage],0,"");
                     set_property("hatOverride","");
                 }
-            } else if (item_amount($item[observational glasses]) == 0){
+            } else if (available_amount($item[observational glasses]) == 0){
                 set_property("maxOverride","combat");
                 swordPrep();
                 if (have_effect($effect[Apriling Band Battle Cadence]) == 0 && total_turns_played() >= get_property("nextAprilBandTurn").to_int())
@@ -274,19 +274,22 @@ void azazelUnicornQuest(){
             }
         }
     }
-    if (backstageCount(1) > 1 && backstageCount(2) > 1 && item_amount($item[observational glasses]) > 0){
-        abort("add crimbo prep");
-        cli_execute("equip acc3 observational glasses; acquire 5 bus pass; acquire 5 imp air");
-        visit_url("pandamonium.php?action=moan");
-        visit_url("pandamonium.php?action=moan");
-        visit_url("pandamonium.php?action=mourn");
-        visit_url("pandamonium.php?action=mourn&preaction=observe");
+    if (available_amount($item[Azazel's unicorn]) == 0 && backstageCount(1) >= 2 && backstageCount(2) >= 2){
         visit_url("pandamonium.php?action=sven");
         foreach gift, sg in svenGifts {
             visit_url("pandamonium.php?action=sven");
             item give = item_amount(gift) > 0 ? gift : sg.fallback;
             visit_url("pandamonium.php?action=sven&bandmember=" + sg.member + "&togive=" + to_int(give) + "&preaction=try");
         }
+    }
+    if (available_amount($item[Azazel's unicorn]) > 0 && available_amount($item[observational glasses]) > 0){
+        if (stockOnSteelOrgan())
+            abort("add crimbo prep");
+        cli_execute("equip acc3 observational glasses; acquire 5 bus pass; acquire 5 imp air");
+        visit_url("pandamonium.php?action=moan");
+        visit_url("pandamonium.php?action=moan");
+        visit_url("pandamonium.php?action=mourn");
+        visit_url("pandamonium.php?action=mourn&preaction=observe");
         visit_url("pandamonium.php?action=temp");
         if (item_amount($item[steel margarita]) > 0)
             drink($item[steel margarita]);
@@ -424,14 +427,21 @@ void drunkPygmy(){
         set_property("acc3Override", contains_text(banishedList,"pygmy bowler") ? "" : ", equip mafia middle finger ring");
         set_property("acc2Override", contains_text(banishedList,"pygmy orderlies") ? "" : ", equip spring shoes");
         set_property("offOverride",", 1000 bonus cursed magnifying glass");
+        if (to_int(get_property("_drunkPygmyBanishes")) == 10)
+            set_property("famEquipOverride",", equip miniature crystal ball");
         if (!contains_text(banishedList,"pygmy janitor"))
             abort("Banish pygmy janitors with ice house");
         cli_execute("closet put * bowling ball");
         adv1($location[The Hidden Bowling Alley]);
+        if (to_int(get_property("_drunkPygmyBanishes")) == 11 && crystalBall($location[The Hidden Bowling Alley], $monster[drunk pygmy])){
+            retrieve_item(1, $item[bowl of scorpions]);
+            adv1($location[The Hidden Bowling Alley]);
+        }
     }
     set_property("maxOverride","");
     set_property("famOverride","");
     set_property("offOverride","");
+    set_property("famEquipOverride","");
 }
 
 // Clear the ziggurat lianas with a candy-cane-sword machete, then pop the shrine NC.
@@ -772,7 +782,7 @@ void sweatpants(){
         use_skill($skill[Make Sweat-Ade]);
     }
     if (my_inebriety() > 1){
-        if (get_property("_sobrieTeaUsed") != "true"){
+        if (get_property("_sobrieTeaUsed") != "true" && dayType() == 0){
             use($item[cuppa sobrie tea]);
         } else if (get_property("_syntheticDogHairPillUsed") != "true")
             use($item[synthetic dog hair pill]);

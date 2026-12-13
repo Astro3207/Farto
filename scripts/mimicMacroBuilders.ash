@@ -31,8 +31,9 @@ familiar mimic_active_familiar(){
     }
     return mimic_familiar_effective;
 }
+// Familiars that run the Mimic stasis route: the Stocking Mimic (or a Chameleon imitating it) and the Cocoabo.
 boolean mimic_is_stocking(){
-    return mimic_active_familiar() == $familiar[Stocking Mimic];
+    return $familiars[Stocking Mimic, Cocoabo] contains mimic_active_familiar();
 }
 boolean mimic_sing_allowed(){
     return !($familiars[Peace Turkey, Pair of Stomping Boots] contains mimic_active_familiar())

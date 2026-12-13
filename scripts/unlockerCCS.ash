@@ -358,6 +358,8 @@ monster mimic_consult_monster;
 string mimic_consult_stamp;
 boolean mimic_requires_hp;
 boolean mimic_stasis_batched;
+// Set when dictionary stasis stopped on its HP floor: stasis is over, only the finisher remains.
+boolean mimic_stasis_hp_low;
 string mimic_probe_key(){
     return last_monster() + ";" + my_location() + ";" + get_property("_backUpUses")
         + ";" + get_property("_macrometeoriteUses") + ";" + get_property("_powerfulGloveBatteryPowerUsed");
@@ -431,6 +433,7 @@ boolean mimic_submit(string macro, string continuation, int minRound, item captu
         && current_round() > 0 && last_monster() == expectedMonster){
         print("[Mimic macro] Stasis stopped at round " + current_round() + ": monster HP low; continuing in ASH.", "orange");
         set_property("lastMacroError", "");
+        mimic_stasis_hp_low = true;
         return false;
     }
     // KoL rejected the macro outright (no action, no abort): nothing happened, so the ASH route is safe.
@@ -636,8 +639,8 @@ string mimic_sauce_finish(boolean curveballed){
         if (foe == $monster[Eldritch Tentacle])
             finishRound = 25;
         else if (contains_text(my_location().to_string(), "Shadow Rift"))
-            // Shadow monsters: one geyser, two over 1000 HP, three over 3000 HP.
-            finishRound = monster_hp() > 3000 ? 27 : (monster_hp() > 1000 ? 28 : 29);
+            // Shadow monsters: two geysers, three over 3000 HP.
+            finishRound = monster_hp() > 3000 ? 27 : 28;
         macro += mimic_late_pad(finishRound);
     }
     if (!curveballed && locketTortelliniCudgelReady())
@@ -674,8 +677,7 @@ boolean mimic_regular_combat(){ return mimic_regular_combat("", false); }
 
 boolean mimic_early_combat(){
     if (get_property("script") != "FreeKill"
-        || !(my_familiar() == $familiar[stocking mimic]
-            || (my_familiar() == $familiar[comma chameleon] && mimic_active_familiar() == $familiar[stocking mimic]))
+        || !isMimicFam()
         || (get_property("subscript") != "" && get_property("subscript") != "weakling")
         || my_location().zone == "Shadow Rift" || last_monster() == copyTarget
         || $monsters[flaming monstera, leaviathan] contains last_monster()
@@ -711,8 +713,7 @@ boolean mimic_gingerbread_combat(){
 boolean mimic_affinity_combat(){
     monster foe = last_monster();
     if (get_property("script") != "FreeKill" || get_property("subscript") != ""
-        || !(my_familiar() == $familiar[stocking mimic]
-            || mimic_active_familiar() == $familiar[stocking mimic])
+        || !isMimicFam()
         || my_location() != $location[Shadow Rift (The Misspelled Cemetary)]
         || have_effect($effect[shadow affinity]) <= 0
         || !($monsters[shadow slab, shadow tree] contains foe)
@@ -764,8 +765,9 @@ boolean mimic_decision_combat(){
             macro += mimic_available_skill($skill[Swoop Like a Bat]);
     }
     // Openers/copies/healing can legitimately carry the handoff past round 12.
+    // An HP-floor stop still ran the openers and stasis, so skip straight to the finishers.
     if (!mimic_submit(mimic_stasis_body(macro, true),
-        "TGWH_STASIS_COMPLETE", 10, $item[none])) return false;
+        "TGWH_STASIS_COMPLETE", 10, $item[none]) && !mimic_stasis_hp_low) return false;
     mimic_stasis_batched = true;
     return true;
 }
@@ -775,7 +777,7 @@ boolean mimic_remaining_stasis(){
     if (current_round() <= 0 || last_monster().boss
         || !mimic_macro_ready(have_equipped($item[April shower thoughts shield]) || stasisHPFloor() > 0)) return false;
     return mimic_submit(mimic_stasis_body("", false),
-        "TGWH_STASIS_COMPLETE", 10, $item[none]);
+        "TGWH_STASIS_COMPLETE", 10, $item[none]) || mimic_stasis_hp_low;
 }
 
 record mimic_kill_plan {
@@ -976,7 +978,7 @@ void mimic_shadow_guy_setup(){
     }
 
     skill mimic_copy_tracking_skill(){
-        if (get_property("_monsterHabitatsFightsLeft").to_int() == 0){
+        if (get_property("_monsterHabitatsFightsLeft").to_int() == 0 && !crystalBall(my_location(), copyTarget)){
             if (get_property("_monsterHabitatsRecalled").to_int() < 3)
                 return $skill[RECALL FACTS: MONSTER HABITATS];
             if (get_property("beGregariousFightsLeft").to_int() == 0
@@ -1197,7 +1199,7 @@ void mimic_shadow_guy_setup(){
             && get_property("beGregariousCharges").to_int() > 0)
         {
             if (current_round() > 0 && (get_property("subscript") == "" || get_property("subscript") == "replacing")
-                && (my_familiar() == $familiar[Stocking Mimic] || mimic_active_familiar() == $familiar[Stocking Mimic])
+                && isMimicFam()
                 && !have_equipped($item[heartstone])
                 && mimic_regular_combat(mimic_available_skill($skill[Be Gregarious]), false)) return;
             use_skill($skill[Be Gregarious]);
@@ -1350,11 +1352,13 @@ void mimic_shadow_guy_setup(){
     // Stocking mimic in FreeKill: shieldbutt/dictionary to round 10 for the candies,
     // copy-target extras, then end it (free kill / curveball / sauce).
     boolean mimicFreeKill(string page_text){
-        if ((mimic_active_familiar() != $familiar[stocking mimic] && my_familiar() != $familiar[stocking mimic]) || get_property("script") != "FreeKill")
+        if (!isMimicFam() || get_property("script") != "FreeKill")
             return false;
         if (!mimic_stasis_batched && my_location().zone == "Shadow Rift" && last_monster().boss == false){
-            if (have_equipped($item[Flash Liquidizer Ultra Dousing Accessory]) && last_monster() == $monster[shadow guy])
-                throw_item($item[waffle]);
+  //          if (have_equipped($item[Flash Liquidizer Ultra Dousing Accessory]) && last_monster() == $monster[shadow guy]){
+    //            throw_item($item[waffle]);
+      //          abort("check why waffle is killing");
+        //    }
             while (to_int(get_property("_douseFoeUses")) < 3 && get_property("_douseFoeSuccess") == "false"
                 && current_round() > 0 && current_round() < 25 && have_equipped($item[Flash Liquidizer Ultra Dousing Accessory]))
                 use_skill($skill[douse foe]);
@@ -2142,6 +2146,7 @@ void mimic_shadow_guy_setup(){
 void consultFight(int round, monster mob, string page_text) {
     mimic_reset_familiar();
     mimic_stasis_batched = false;
+    mimic_stasis_hp_low = false;
     mimic_failed_probe = "";
     mimic_consult_monster = last_monster();
     mimic_consult_stamp = mimic_probe_key();
@@ -2189,7 +2194,7 @@ void consultFight(int round, monster mob, string page_text) {
         && my_location() == $location[Noob Cave]
         && ($skills[Macrometeorite, CHEAT CODE: Replace Enemy] contains to_skill(get_property("subscript")))
         && get_property("script") == "FreeKill"
-        && (my_familiar() == $familiar[Stocking Mimic] || mimic_active_familiar() == $familiar[Stocking Mimic])
+        && isMimicFam()
         && !have_equipped($item[backup camera]) && !have_equipped($item[heartstone])
         && !(get_property("swordSniff") == "true" && get_property("killThisGuy").to_int() == to_int(copyTarget))){
         string prefix;

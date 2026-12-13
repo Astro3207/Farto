@@ -1917,6 +1917,41 @@
 
 // ─── 9. ADVENTURING-STATE CHECKS ─────────────────────────────────────────────
 
+    boolean crystalBall(location loc, monster mob){
+        foreach i, entry in split_string(get_property("crystalBallPredictions"), "\\|"){
+            string[int] parts = split_string(entry, ":");
+            if (count(parts) < 3) continue;
+            if (to_location(parts[1]) == loc && to_monster(parts[2]) == mob
+                && turns_played() <= to_int(parts[0]) + 1)
+                return true;
+        }
+        return false;
+    }
+
+    // The location where the crystal ball currently predicts mob, or $location[none].
+    // Same parse and one-turn staleness rule as crystalBall().
+    location crystalLocation(monster mob){
+        foreach i, entry in split_string(get_property("crystalBallPredictions"), "\\|"){
+            string[int] parts = split_string(entry, ":");
+            if (count(parts) < 3) continue;
+            if (to_monster(parts[2]) == mob && turns_played() <= to_int(parts[0]) + 1)
+                return to_location(parts[1]);
+        }
+        return $location[none];
+    }
+
+    // The monster the crystal ball currently predicts in loc, or $monster[none].
+    // Same parse and one-turn staleness rule as crystalBall().
+    monster crystalMonster(location loc){
+        foreach i, entry in split_string(get_property("crystalBallPredictions"), "\\|"){
+            string[int] parts = split_string(entry, ":");
+            if (count(parts) < 3) continue;
+            if (to_location(parts[1]) == loc && turns_played() <= to_int(parts[0]) + 1)
+                return to_monster(parts[2]);
+        }
+        return $monster[none];
+    }
+
     boolean evokeReady(){
         return get_property("_eldritchTentaclesFoughtToday").to_int() < 11
             && have_skill($skill[Evoke Eldritch Horror]) && !get_property("_eldritchHorrorEvoked").to_boolean()
@@ -2060,6 +2095,16 @@
         if (get_property("zigguratLianas") == 0)
             delay += 10;
         return delay;
+    }
+
+    boolean stockOnSteelOrgan(){
+        if (get_property("stockOnSteelOrgan") == "true"){
+            if (item_amount($item[giant marshmallow]) + item_amount($item[beer-scented teddy bear]) + item_amount($item[booze-soaked cherry]) + item_amount($item[comfy pillow]) < 120)
+                return true;
+            else 
+                return false;
+        } else
+        return false;
     }
 
 // ─── 10. UNBLEMISHED PEARLS ──────────────────────────────────────────────────

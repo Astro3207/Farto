@@ -747,6 +747,15 @@ void preAdv(){
         if (numeric_modifier("combat rate") < 15)
             abort("combat rate too low, see what you can do to buff");
     }
+
+    if (crystalMonster(my_location()) != copyTarget && have_equipped($item[miniature crystal ball])){
+        print("ball clear","red");
+        if (get_property("dailyDungeonRooms").starts_with("T") || get_property("dailyDungeonRooms").starts_with("D")){
+            visit_url("adventure.php?snarfblat=325");
+            run_choice(-1);
+        }
+    }
+
     if (get_property("script") == "FreeKill")
         set_property("freeMeat",my_meat());
 }
