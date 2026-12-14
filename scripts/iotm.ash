@@ -2021,7 +2021,7 @@
             return true;
         if (have_effect($effect[everything looks green]) == 0 && (my_adventures() > 60 || dayType() == 1))
             return true;
-        if (have_effect($effect[Cosmic Ball in the Air]) > 10 && have_item($item[cosmic bowling ball]) && dayType() == 1)
+        if (have_effect($effect[Cosmic Ball in the Air]) > (2*get_property("_cosmicBowlingSkillsUsed").to_int() + 3) && have_item($item[cosmic bowling ball]) && dayType() == 1)
             return true;
         return false;
     }
