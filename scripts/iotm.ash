@@ -1895,7 +1895,7 @@
         float[monster] rates = appearance_rates(loc);
         md5Pair[int] md5assignment;
         foreach mon, rate in rates {
-            if (mon == $monster[none] || rate <= 0)
+            if (mon == $monster[none] || (rate <= 0 && rate != -3))
                 continue;
             md5assignment[count(md5assignment)] = new md5Pair(mon, md5("hellsbells:" + to_int(loc) + ":" + to_int(mon)));
         }
@@ -2500,7 +2500,6 @@
     void finisher() {
         set_property("script", "");
         set_property("subscript", "");
-        set_property("autoSatisfyWithNPCs","true");
         set_property("betweenBattleScript",   betweenBattleScriptStorage);
         set_property("afterAdventureScript",  afterAdventureScriptStorage);
         set_property("battleAction",          battleActionStorage);

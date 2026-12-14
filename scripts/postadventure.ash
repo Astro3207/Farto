@@ -94,6 +94,8 @@ void delayPrep(){
     if (get_property("clubEmNextWeekMonster") != "" && total_turns_played() >= get_property("clubEmNextWeekMonsterTurn").to_int() + 8){
         set_property("mainOverride",", equip legendary seal-clubbing club");
         set_property("famOverride","sword of s words");
+        if (dayType() == 0)
+            cli_execute("debug on");
     } else if (item_amount($item[&quot;I Voted!&quot; sticker]) > 0 && total_turns_played()%11 == 1
         && get_property("lastVoteMonsterTurn").to_int() < total_turns_played() && get_property("_voteFreeFights").to_int() < 3)
         set_property("acc3Override",", equip I voted");
@@ -1031,6 +1033,10 @@ void spendAdv(){
             else
                 adv1($location[cobb's knob treasury]);
             clearOverrides();
+            if (have_equipped($item[legendary seal-clubbing club])){
+                cli_execute("debug off");
+                abort();
+            }
         }
         boolean vintnerEmpty = item_amount($item[1950 Vampire Vintner wine]) == 0 && get_property("vintnerCharge").to_int() == 0;
         if (vintnerEmpty && have_effect($effect[fishy]) == 0 && my_class() == $class[accordion thief])

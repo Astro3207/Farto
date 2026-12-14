@@ -740,7 +740,7 @@ void FKPrep(){
     step("phase: 9 special buffs");
     if (item_amount($item[Bag o' Tricks]) == 0)
         stashgrab($item[Bag o' Tricks]);
-    foreach ef in $effects[Robot Friends,Synthesis: Greed,Red in Tooth,Black Day,She Ate Too Much Candy,Always be Collecting,Sinuses For Miles,Loded,Healthy Green Glow,Shortly Stacked,Shortly Wired,steely-eyed squint,Human-Fish Hybrid,green Tongue,Human-Machine Hybrid,Warm Shoulders]{
+    foreach ef in $effects[Robot Friends,Synthesis: Greed,Red in Tooth,She Ate Too Much Candy,Always be Collecting,Sinuses For Miles,Loded,Healthy Green Glow,Shortly Stacked,Shortly Wired,steely-eyed squint,Human-Fish Hybrid,green Tongue,Human-Machine Hybrid,Warm Shoulders]{
         if (to_skill(ef) != $skill[none] && !have_skill(to_skill(ef)))
             continue;
         if (ef == $effect[Red in Tooth] && get_property("mimicBDay") != "true")
@@ -2937,6 +2937,8 @@ void bulkFKD2(){
     augustGolem();
     set_property("subscript","");
     miscellaneousFams();
+    if (get_property("_workshedItemUsed") == "false" && get_workshed() == $item[Hell's Bell Choir]) 
+            use($item[model train set]);
     step ("phase: use up hidden city");
     while (get_property("zigguratLianas") == 0 || to_int(get_property("_drunkPygmyBanishes")) < 11){
         if (!restOfHiddenCity())
@@ -3217,7 +3219,6 @@ void main(){
         abort("Please update mafia to newer than 29412");
     try {
         starter();
-        set_property("autoSatisfyWithNPCs","false");
         if (get_property("expressCardUsed") == "false"){
             if (get_property("_gitUpdated") == false)
                 cli_execute("breakfast.ash");
