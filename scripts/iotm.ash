@@ -2500,6 +2500,7 @@
     void finisher() {
         set_property("script", "");
         set_property("subscript", "");
+        set_property("autoSatisfyWithNPCs","true");
         set_property("betweenBattleScript",   betweenBattleScriptStorage);
         set_property("afterAdventureScript",  afterAdventureScriptStorage);
         set_property("battleAction",          battleActionStorage);

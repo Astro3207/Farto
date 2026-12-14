@@ -2819,11 +2819,8 @@ void peridotFishing(){
                 print (turns_until_forced_noncombat(loc) + " at " + loc);
                 if (loc == $location[Guano Junction] && dayType() == 1)
                     continue;
-                if (loc == $location[the black forest] && ($location[the black forest].last_noncombat_turns_spent >= 9 || $location[the black forest].last_noncombat_turns_spent == 5))
+                if (loc == $location[the black forest] && $location[the black forest].last_noncombat_turns_spent >= 5)
                     continue;
-                else if (loc == $location[the black forest]){
-                    print ("DEBUG: " + $location[the black forest].last_noncombat_turns_spent, "red");
-                }
                 if (loc == $location[Pandamonium Slums] && available_amount($item[Hey Deze map]) == 0)
                     continue;
                 if (loc == $location[The Deep Machine Tunnels] && have_effect($effect[Inside The Snowglobe]) == 0)
@@ -3220,6 +3217,7 @@ void main(){
         abort("Please update mafia to newer than 29412");
     try {
         starter();
+        set_property("autoSatisfyWithNPCs","false");
         if (get_property("expressCardUsed") == "false"){
             if (get_property("_gitUpdated") == false)
                 cli_execute("breakfast.ash");
